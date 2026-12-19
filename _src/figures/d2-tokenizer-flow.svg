@@ -1,0 +1,43 @@
+<svg viewBox="0 0 820 326" role="img" aria-label="Tokenize 流水线：原文经过规范化、预切分、子词切分，再查词表映射为整数 id 并添加特殊 token；解码则把 id 转回 token 文本、拼接字节并按 UTF-8 还原。" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif">
+  <defs>
+    <marker id="tokflow-arrow" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#59645d"/>
+    </marker>
+  </defs>
+  <text x="20" y="21" font-size="12" font-weight="700" fill="#1a2b23">一次 tokenize 的流水线：编码与解码都是确定性的字符串变换</text>
+
+  <rect x="20" y="44" width="140" height="70" rx="12" fill="#e8edff" stroke="#3f61e8" stroke-width="1.2"/>
+  <text x="90" y="70" text-anchor="middle" font-size="13" font-weight="700" fill="#1a2b23">① 原文 String</text>
+  <text x="90" y="92" text-anchor="middle" font-size="10.5" fill="#59645d">“大模型，很酷！”</text>
+  <line x1="162" y1="79" x2="174" y2="79" stroke="#59645d" stroke-width="1.5" marker-end="url(#tokflow-arrow)"/>
+
+  <rect x="178" y="44" width="140" height="70" rx="12" fill="#fffaf0" stroke="#b9b09f" stroke-width="1.2"/>
+  <text x="248" y="70" text-anchor="middle" font-size="13" font-weight="700" fill="#1a2b23">② 规范化</text>
+  <text x="248" y="92" text-anchor="middle" font-size="10.5" fill="#59645d">NFC / NFKC 等（可选）</text>
+  <line x1="320" y1="79" x2="332" y2="79" stroke="#59645d" stroke-width="1.5" marker-end="url(#tokflow-arrow)"/>
+
+  <rect x="336" y="44" width="140" height="70" rx="12" fill="#fffaf0" stroke="#b9b09f" stroke-width="1.2"/>
+  <text x="406" y="70" text-anchor="middle" font-size="13" font-weight="700" fill="#1a2b23">③ 预切分</text>
+  <text x="406" y="92" text-anchor="middle" font-size="10.5" fill="#59645d">空白 / 标点 / 正则</text>
+  <line x1="478" y1="79" x2="490" y2="79" stroke="#59645d" stroke-width="1.5" marker-end="url(#tokflow-arrow)"/>
+
+  <rect x="494" y="44" width="140" height="70" rx="12" fill="#e5f4ef" stroke="#147d6d" stroke-width="1.2"/>
+  <text x="564" y="70" text-anchor="middle" font-size="13" font-weight="700" fill="#1a2b23">④ 子词切分</text>
+  <text x="564" y="92" text-anchor="middle" font-size="10.5" fill="#59645d">BPE / Unigram 等</text>
+  <line x1="636" y1="79" x2="648" y2="79" stroke="#59645d" stroke-width="1.5" marker-end="url(#tokflow-arrow)"/>
+
+  <rect x="652" y="44" width="148" height="70" rx="12" fill="#fffaf0" stroke="#b9b09f" stroke-width="1.2"/>
+  <text x="726" y="70" text-anchor="middle" font-size="13" font-weight="700" fill="#1a2b23">⑤ 查表 → ids</text>
+  <text x="726" y="92" text-anchor="middle" font-size="10.5" fill="#59645d">int[] + 特殊 token</text>
+
+  <text x="20" y="146" font-size="11.5" font-weight="700" fill="#1a2b23">同一句话沿途的样子（教学示意，不是某个真实模型的输出）</text>
+  <rect x="20" y="158" width="780" height="68" rx="12" fill="#fffaf0" stroke="#b9b09f" stroke-width="1.1"/>
+  <text x="34" y="177" font-size="11.5" fill="#1a2b23"><tspan fill="#59645d">预切分块：</tspan>大模型 ｜ ， ｜ 很酷 ｜ ！</text>
+  <text x="34" y="197" font-size="11.5" fill="#1a2b23"><tspan fill="#59645d">子词 token：</tspan>大 ｜ 模型 ｜ ， ｜ 很 ｜ 酷 ｜ ！</text>
+  <text x="34" y="216" font-size="11.5" fill="#1a2b23"><tspan fill="#59645d">查词表后：</tspan><tspan font-family="ui-monospace, Menlo, monospace">[87, 412, 3, 201, 912, 1]</tspan>　→　再按模板加上 BOS / EOS 等特殊 token</text>
+
+  <rect x="20" y="240" width="780" height="39" rx="11" fill="#d9f0e9" stroke="#147d6d" stroke-width="1"/>
+  <text x="410" y="261" text-anchor="middle" font-size="11.5" fill="#1a2b23">DECODE（反向）：ids → token 文本 → 拼接字节 → UTF-8 解码 → 原文；特殊 token 在这里去掉。</text>
+  <text x="20" y="300" font-size="10.5" fill="#59645d">规范化、预切分、词表和合并规则都由具体 tokenizer 决定；同一段文本换 tokenizer，切法和 token 数都会变。</text>
+  <text x="20" y="318" font-size="10.5" fill="#59645d">分词器没有神经网络权重，也不“理解”语义；它负责把字符串变成模型可读的整数序列，并能按规则还原。</text>
+</svg>

@@ -1,0 +1,54 @@
+# LLM 30 · AI 大模型 30 天理论学习手册
+
+**在线阅读：** [https://watoud.cn/](https://watoud.cn/)  
+**离线阅读：** 打开 [AI大模型30天理论学习手册.html](<AI大模型30天理论学习手册.html>)
+
+这是一套面向 Java 工程师的 30 天 AI 大模型理论学习手册。全册分为 5 个阶段、30 课，预计约 43.3 小时；从 next-token prediction、token 与 embedding 讲起，逐步走到注意力、训练与对齐、RAG、Agent、量化、推理服务与安全。
+
+## 内容
+
+- 30 天 / 30 课 / 5 个阶段，预计约 43.3 小时
+- 每课固定结构：学习目标 → 3 节核心讲解 → 算例 → Java 工程师视角 → 动手题与参考思路 → 自测题 → 今日要点
+- 104 道自测题、23 张内嵌 SVG 图解、8 个可操作的交互小实验
+- 76 条术语、12 条公式速查、15 条 Java 映射、17 条可选延伸阅读
+- 学习进度、今日任务勾选、逐日笔记保存在当前浏览器的 localStorage 中
+- 支持全文搜索、导出学习记录 JSON、打印当前讲义 / 保存为 PDF
+
+交互实验包括：Softmax 温度、LoRA、KV cache、权重显存、容量估算、训练与推理、BPE 合并、余弦相似度。
+
+## 直接使用
+
+[单文件 HTML](<AI大模型30天理论学习手册.html>) 已内嵌全部讲义、题目、图与交互脚本，无外部依赖；用浏览器双击打开即可离线学习。也可以直接访问[在线手册](https://watoud.cn/)。
+
+学习进度与笔记只保存在当前浏览器的本地存储中；换浏览器或移动 HTML 文件后不会自动带走。可先从侧栏导出学习记录备份。
+
+## 仓库结构
+
+```text
+_src/
+├─ content/day-01.md … day-30.md   ← 每天一课的 Markdown 正文
+├─ figures/*.svg + captions.json   ← 每张图一个 SVG 文件及图注
+├─ reference.js                    ← 阶段、术语、公式、Java 映射、延伸阅读
+├─ widgets.js / app.js             ← 交互实验与页面逻辑
+├─ styles.css / template.html      ← 样式与 HTML 外壳
+└─ build.mjs                       ← 解析 Markdown、校验、打包单文件 HTML
+AUTHORING.md                       ← 编辑格式与短码说明
+AI大模型30天理论学习手册.html       ← 构建产物
+```
+
+## 本地构建
+
+没有 npm 依赖，Node.js 18+ 即可：
+
+```bash
+node _src/build.mjs --quiet   # 只输出一行构建结果
+node _src/build.mjs           # 输出天数、题目数和校验摘要
+```
+
+构建会先校验内容完整性，再生成单文件 [AI大模型30天理论学习手册.html](<AI大模型30天理论学习手册.html>)。
+
+## 继续修改内容
+
+正文按天拆分在 `_src/content/day-01.md` … `day-30.md`，修改某一天只需编辑对应的 Markdown 文件，不需要手改编译后的 HTML。格式、图块、交互短码、题目与算例的写法见 [AUTHORING.md](<AUTHORING.md>)。
+
+构建会自动发现 `content/day-*.md`，按文件名与 front matter 的 `id` 校验；图、首页统计、目录、搜索和题目计数会自动更新。

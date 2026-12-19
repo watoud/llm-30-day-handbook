@@ -1,0 +1,77 @@
+<svg viewBox="0 0 820 405" role="img" aria-label="上下文窗口预算示意图：8000 个 token 槽位由系统模板、工具定义、历史、检索、当前问题、回答预留、安全余量和空闲组成；检索再多 1500 就会超出 500。" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <clipPath id="d2c-clip">
+      <rect x="20" y="70" width="780" height="66" rx="11"/>
+    </clipPath>
+    <pattern id="d2c-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="7" height="7" fill="#f4f1e8"/>
+      <line x1="0" y1="0" x2="0" y2="7" stroke="#d8d0bc" stroke-width="1.4"/>
+    </pattern>
+  </defs>
+
+  <text x="20" y="25" font-size="13" fill="#1a2b23" font-weight="650">上下文窗口：一个 8,000-token 的共用托盘（教学示意）</text>
+  <text x="20" y="47" font-size="11.5" fill="#59645d">输入、输出、系统模板、工具定义和检索资料，都从同一份预算里占槽位。</text>
+
+  <g clip-path="url(#d2c-clip)">
+    <rect x="20" y="70" width="49" height="66" fill="#dfe6ff"/>
+    <rect x="69" y="70" width="98" height="66" fill="#e8e2f7"/>
+    <rect x="167" y="70" width="195" height="66" fill="#fffaf0"/>
+    <rect x="362" y="70" width="146" height="66" fill="#ffe7cf"/>
+    <rect x="508" y="70" width="49" height="66" fill="#e3f2df"/>
+    <rect x="557" y="70" width="97" height="66" fill="#d9f0e9"/>
+    <rect x="654" y="70" width="49" height="66" fill="#f4e4ef"/>
+    <rect x="703" y="70" width="97" height="66" fill="url(#d2c-hatch)"/>
+    <line x1="69" y1="70" x2="69" y2="136" stroke="#fff" stroke-width="1.4"/>
+    <line x1="167" y1="70" x2="167" y2="136" stroke="#fff" stroke-width="1.4"/>
+    <line x1="362" y1="70" x2="362" y2="136" stroke="#fff" stroke-width="1.4"/>
+    <line x1="508" y1="70" x2="508" y2="136" stroke="#fff" stroke-width="1.4"/>
+    <line x1="557" y1="70" x2="557" y2="136" stroke="#fff" stroke-width="1.4"/>
+    <line x1="654" y1="70" x2="654" y2="136" stroke="#fff" stroke-width="1.4"/>
+    <line x1="703" y1="70" x2="703" y2="136" stroke="#fff" stroke-width="1.4"/>
+  </g>
+  <rect x="20" y="70" width="780" height="66" rx="11" fill="none" stroke="#b9b09f" stroke-width="1.1"/>
+
+  <text x="44.5" y="103" font-size="10.5" fill="#1a2b23" text-anchor="middle">500</text>
+  <text x="118" y="103" font-size="10.5" fill="#1a2b23" text-anchor="middle">1,000</text>
+  <text x="264.5" y="103" font-size="10.5" fill="#1a2b23" text-anchor="middle">2,000</text>
+  <text x="435" y="103" font-size="10.5" fill="#1a2b23" text-anchor="middle">1,500</text>
+  <text x="532.5" y="103" font-size="10.5" fill="#1a2b23" text-anchor="middle">500</text>
+  <text x="605.5" y="103" font-size="10.5" fill="#1a2b23" text-anchor="middle">1,000</text>
+  <text x="678.5" y="103" font-size="10.5" fill="#1a2b23" text-anchor="middle">500</text>
+  <text x="751.5" y="103" font-size="10.5" fill="#1a2b23" text-anchor="middle">1,000</text>
+
+  <text x="20" y="157" font-size="11.5" fill="#3c4d43" font-weight="600">输入合计：500 + 1,000 + 2,000 + 1,500 + 500 = 5,500 tokens</text>
+
+  <rect x="20" y="172" width="180" height="36" rx="7" fill="#fbf8f2" stroke="#e2dccf"/>
+  <rect x="30" y="183" width="14" height="14" rx="3" fill="#dfe6ff" stroke="#3f61e8"/>
+  <text x="54" y="191" font-size="11.2" fill="#1a2b23" dominant-baseline="central">系统消息 + 模板 500</text>
+  <rect x="220" y="172" width="180" height="36" rx="7" fill="#fbf8f2" stroke="#e2dccf"/>
+  <rect x="230" y="183" width="14" height="14" rx="3" fill="#e8e2f7" stroke="#6d53b5"/>
+  <text x="254" y="191" font-size="11.2" fill="#1a2b23" dominant-baseline="central">工具定义 1,000</text>
+  <rect x="420" y="172" width="180" height="36" rx="7" fill="#fbf8f2" stroke="#e2dccf"/>
+  <rect x="430" y="183" width="14" height="14" rx="3" fill="#fffaf0" stroke="#b9b09f"/>
+  <text x="454" y="191" font-size="11.2" fill="#1a2b23" dominant-baseline="central">历史对话 2,000</text>
+  <rect x="620" y="172" width="180" height="36" rx="7" fill="#fbf8f2" stroke="#e2dccf"/>
+  <rect x="630" y="183" width="14" height="14" rx="3" fill="#ffe7cf" stroke="#b9471f"/>
+  <text x="654" y="191" font-size="11.2" fill="#1a2b23" dominant-baseline="central">检索资料 1,500</text>
+
+  <rect x="20" y="216" width="180" height="36" rx="7" fill="#fbf8f2" stroke="#e2dccf"/>
+  <rect x="30" y="227" width="14" height="14" rx="3" fill="#e3f2df" stroke="#3e7b44"/>
+  <text x="54" y="235" font-size="11.2" fill="#1a2b23" dominant-baseline="central">当前问题 500</text>
+  <rect x="220" y="216" width="180" height="36" rx="7" fill="#fbf8f2" stroke="#e2dccf"/>
+  <rect x="230" y="227" width="14" height="14" rx="3" fill="#d9f0e9" stroke="#147d6d"/>
+  <text x="254" y="235" font-size="11.2" fill="#1a2b23" dominant-baseline="central">回答预留 1,000</text>
+  <rect x="420" y="216" width="180" height="36" rx="7" fill="#fbf8f2" stroke="#e2dccf"/>
+  <rect x="430" y="227" width="14" height="14" rx="3" fill="#f4e4ef" stroke="#9a3e73"/>
+  <text x="454" y="235" font-size="11.2" fill="#1a2b23" dominant-baseline="central">安全余量 500</text>
+  <rect x="620" y="216" width="180" height="36" rx="7" fill="#fbf8f2" stroke="#e2dccf"/>
+  <rect x="630" y="227" width="14" height="14" rx="3" fill="url(#d2c-hatch)" stroke="#b9b09f"/>
+  <text x="654" y="235" font-size="11.2" fill="#1a2b23" dominant-baseline="central">仍空闲 1,000</text>
+
+  <rect x="20" y="270" width="780" height="94" rx="11" fill="#fff7ef" stroke="#e2bd9a"/>
+  <text x="36" y="294" font-size="12.5" fill="#1a2b23" font-weight="650">账本：5,500 输入 + 1,000 留给回答 + 500 安全余量 = 7,000；还空 1,000。</text>
+  <text x="36" y="321" font-size="12" fill="#3c4d43">若检索资料再多 1,500：总量会变成 8,500，超出 500 —— 窗口不会自动变长。</text>
+  <text x="36" y="346" font-size="12" fill="#3c4d43">先删减或摘要旧内容、少检索，再重新数 token；不要挤掉回答需要的空间。</text>
+
+  <text x="20" y="387" font-size="11" fill="#59645d">数字是教学示意；真实请求要用目标 tokenizer 与聊天模板计数，并留安全余量。</text>
+</svg>

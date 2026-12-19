@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#10261e">
+  <meta name="description" content="写给资深 Java 工程师的 AI 大模型 30 天理论学习计划：30 天逐日讲义、Java 类比、图解公式、自测、笔记与进度，可离线直接用浏览器打开。">
+  <title>LLM 30 · 给 Java 工程师的 AI 大模型理论学习手册</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2310261e'/%3E%3Cpath d='M16 19 25 45 32 27 39 45 48 19' fill='none' stroke='%23d6f56a' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <style>/*__STYLES__*/</style>
+</head>
+<body>
+  <button class="skip-link" id="skip-link" type="button">跳到正文</button>
+  <div class="app">
+    <aside class="sidebar" id="sidebar" aria-label="课程目录">
+      <div class="brand">
+        <a class="brand-link" href="#home" aria-label="LLM 30 学习手册首页">
+          <span class="brand-mark" aria-hidden="true">30</span>
+          <span class="brand-copy"><span class="brand-name">LLM / 30</span><span class="brand-sub">写给 Java 工程师的学习手册</span></span>
+        </a>
+        <button class="sidebar-close" id="sidebar-close" type="button" aria-label="关闭课程目录">×</button>
+      </div>
+      <div class="sidebar-content" id="sidebar-content"></div>
+      <div class="sidebar-foot">
+        <div class="storage-warning" id="storage-warning" hidden>此浏览器禁用了本地存储；进度与笔记在关闭页面后会丢失。</div>
+        <div class="side-actions">
+          <button class="side-action" id="export-btn" type="button">导出学习记录</button>
+          <button class="side-action quiet" id="reset-btn" type="button">重置</button>
+        </div>
+        <p class="side-foot-note">进度、自测与笔记保存在当前浏览器；不上传，不联网也可学。</p>
+      </div>
+    </aside>
+    <button class="scrim" id="scrim" type="button" tabindex="-1" aria-hidden="true" aria-label="关闭课程目录"></button>
+
+    <div class="main-wrap">
+      <header class="topbar">
+        <button class="icon-btn menu-btn" id="menu-toggle" type="button" aria-controls="sidebar" aria-expanded="false">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          <span class="btn-text">目录</span>
+        </button>
+        <div class="crumb" id="crumb"></div>
+        <div class="topbar-actions">
+          <button class="icon-btn" id="search-open" type="button" aria-label="搜索全部课程，快捷键斜杠">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16.2 16.2 4.3 4.3"/></svg>
+            <span class="btn-text">搜索</span><kbd>/</kbd>
+          </button>
+          <button class="icon-btn is-hidden" id="print-btn" type="button" aria-label="打印当前讲义">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V4h10v5M7 18H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v6H7z"/></svg>
+            <span class="btn-text print-label" id="print-label">打印本日</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="main" id="view" tabindex="-1"></main>
+
+      <footer class="site-footer">
+        <span>LLM 30 · 写给资深 Java 工程师的 AI 大模型理论学习手册</span>
+        <span>核心讲义与交互已内嵌 · 单文件 · 可离线 · 记录仅存本机</span>
+      </footer>
+    </div>
+  </div>
+
+  <dialog class="search-dialog" id="search-dialog" aria-labelledby="search-title">
+    <div class="search-shell">
+      <div class="search-top"><p class="eyebrow" id="search-title">SEARCH / 全站搜索</p><button class="search-close" id="search-close" type="button" aria-label="关闭搜索">×</button></div>
+      <div class="search-input-wrap">
+        <label class="sr-only" for="search-input">搜索课程与术语</label>
+        <input class="search-input" id="search-input" type="search" placeholder="搜索 token、RAG、KV cache、对齐……" autocomplete="off" spellcheck="false">
+        <kbd>Esc</kbd>
+      </div>
+      <p class="search-hint" id="search-hint">搜索 30 天讲义与术语；按 Enter 打开第一条结果。</p>
+      <div class="search-results" id="search-results"></div>
+      <div class="search-suggest" id="search-suggest" aria-label="热门搜索"></div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>/*__SCRIPT__*/</script>
+</body>
+</html>

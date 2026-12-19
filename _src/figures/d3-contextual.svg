@@ -1,0 +1,55 @@
+<svg viewBox="0 0 820 390" role="img" aria-label="同一个苹果 token 的上下文表示示意：两句话在输入层查同一个 embedding，经过 Transformer 层后因上下文不同而得到不同的隐藏表示。" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <marker id="d3c-arrow" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#59645d"/>
+    </marker>
+  </defs>
+
+  <text x="20" y="24" font-size="13" fill="#1a2b23" font-weight="650">同一个 token，同一个起点，不同的上下文表示</text>
+  <text x="20" y="44" font-size="11.5" fill="#59645d">“苹果”的输入 embedding 相同；到了上层，它和哪些位置交换了信息，向量就不同了。</text>
+
+  <text x="20" y="64" font-size="10.8" fill="#a33c18" font-weight="650">句子 A · 水果义</text>
+  <rect x="20" y="70" width="380" height="44" rx="10" fill="#fffaf0" stroke="#d8cfbd" stroke-width="1.1"/>
+  <rect x="32" y="77" width="26" height="30" rx="6" fill="#fff5e8" stroke="#d8cfbd"/><text x="45" y="92" font-size="12.5" fill="#1a2b23" text-anchor="middle" dominant-baseline="central">我</text>
+  <rect x="62" y="77" width="26" height="30" rx="6" fill="#fff5e8" stroke="#d8cfbd"/><text x="75" y="92" font-size="12.5" fill="#1a2b23" text-anchor="middle" dominant-baseline="central">把</text>
+  <rect x="92" y="77" width="48" height="30" rx="6" fill="#ffe1d1" stroke="#b9471f" stroke-width="1.2"/><text x="116" y="92" font-size="12.5" fill="#1a2b23" text-anchor="middle" dominant-baseline="central">苹果</text>
+  <rect x="144" y="77" width="26" height="30" rx="6" fill="#fff5e8" stroke="#d8cfbd"/><text x="157" y="92" font-size="12.5" fill="#1a2b23" text-anchor="middle" dominant-baseline="central">洗</text>
+  <rect x="174" y="77" width="34" height="30" rx="6" fill="#fff5e8" stroke="#d8cfbd"/><text x="191" y="92" font-size="12.5" fill="#1a2b23" text-anchor="middle" dominant-baseline="central">干净</text>
+  <rect x="212" y="77" width="26" height="30" rx="6" fill="#fff5e8" stroke="#d8cfbd"/><text x="225" y="92" font-size="12.5" fill="#1a2b23" text-anchor="middle" dominant-baseline="central">后</text>
+  <rect x="242" y="77" width="26" height="30" rx="6" fill="#fff5e8" stroke="#d8cfbd"/><text x="255" y="92" font-size="12.5" fill="#1a2b23" text-anchor="middle" dominant-baseline="central">吃</text>
+  <rect x="272" y="77" width="26" height="30" rx="6" fill="#fff5e8" stroke="#d8cfbd"/><text x="285" y="92" font-size="12.5" fill="#1a2b23" text-anchor="middle" dominant-baseline="central">了</text>
+
+  <text x="420" y="64" font-size="10.8" fill="#2f4fc9" font-weight="650">句子 B · 公司/产品义</text>
+  <rect x="420" y="70" width="380" height="44" rx="10" fill="#f2f5ff" stroke="#b9c5eb" stroke-width="1.1"/>
+  <rect x="432" y="77" width="48" height="30" rx="6" fill="#dfe6ff" stroke="#3f61e8" stroke-width="1.2"/><text x="456" y="92" font-size="12.5" fill="#1a2b23" text-anchor="middle" dominant-baseline="central">苹果</text>
+  <rect x="484" y="77" width="34" height="30" rx="6" fill="#f7f9ff" stroke="#c7d1ee"/><text x="501" y="92" font-size="12.5" fill="#1a2b23" text-anchor="middle" dominant-baseline="central">发布</text>
+  <rect x="522" y="77" width="26" height="30" rx="6" fill="#f7f9ff" stroke="#c7d1ee"/><text x="535" y="92" font-size="12.5" fill="#1a2b23" text-anchor="middle" dominant-baseline="central">了</text>
+  <rect x="552" y="77" width="26" height="30" rx="6" fill="#f7f9ff" stroke="#c7d1ee"/><text x="565" y="92" font-size="12.5" fill="#1a2b23" text-anchor="middle" dominant-baseline="central">新</text>
+  <rect x="582" y="77" width="34" height="30" rx="6" fill="#f7f9ff" stroke="#c7d1ee"/><text x="599" y="92" font-size="12.5" fill="#1a2b23" text-anchor="middle" dominant-baseline="central">手机</text>
+
+  <line x1="210" y1="115" x2="310" y2="133" stroke="#59645d" stroke-width="1.4" marker-end="url(#d3c-arrow)"/>
+  <line x1="610" y1="115" x2="510" y2="133" stroke="#59645d" stroke-width="1.4" marker-end="url(#d3c-arrow)"/>
+
+  <rect x="245" y="136" width="330" height="51" rx="11" fill="#f7f5ef" stroke="#b9b09f" stroke-width="1.2"/>
+  <text x="410" y="155" font-size="12" fill="#1a2b23" text-anchor="middle" font-weight="650">输入层：同一个 E[苹果]</text>
+  <text x="410" y="173" font-size="10.5" fill="#59645d" text-anchor="middle">初始向量只由 token id 决定</text>
+
+  <line x1="310" y1="188" x2="192" y2="211" stroke="#59645d" stroke-width="1.4" marker-end="url(#d3c-arrow)"/>
+  <line x1="510" y1="188" x2="628" y2="211" stroke="#59645d" stroke-width="1.4" marker-end="url(#d3c-arrow)"/>
+  <text x="173" y="203" font-size="10.5" fill="#59645d">经过若干层</text>
+  <text x="555" y="203" font-size="10.5" fill="#59645d">经过若干层</text>
+
+  <rect x="20" y="214" width="380" height="91" rx="11" fill="#fff7ef" stroke="#d6a57d" stroke-width="1.2"/>
+  <text x="36" y="236" font-size="12" fill="#a33c18" font-weight="650">h(苹果)：更接近水果用法</text>
+  <text x="36" y="259" font-size="11.2" fill="#1a2b23">句子里有“洗、吃”等线索，表示吸收了这些位置的信息。</text>
+  <text x="36" y="281" font-size="11.2" fill="#1a2b23">此时“苹果”的向量方向，可能更接近水果相关词。</text>
+
+  <rect x="420" y="214" width="380" height="91" rx="11" fill="#f1f4ff" stroke="#aebbea" stroke-width="1.2"/>
+  <text x="436" y="236" font-size="12" fill="#2f4fc9" font-weight="650">h(苹果)：更接近公司/产品用法</text>
+  <text x="436" y="259" font-size="11.2" fill="#1a2b23">句子里有“发布、手机”等线索，表示吸收了这些位置的信息。</text>
+  <text x="436" y="281" font-size="11.2" fill="#1a2b23">此时“苹果”的向量方向，可能更接近公司与产品相关词。</text>
+
+  <text x="20" y="332" font-size="11.3" fill="#59645d">h(0) = E[id]（视架构还加入位置信息）→ 每层 Attention + FFN 混合上下文 → h(L) 随句子而变。</text>
+  <text x="20" y="354" font-size="11.3" fill="#59645d">所以要说清“苹果的 embedding”是哪一层、哪一句：静态查表向量和上下文化隐藏向量不是同一个东西。</text>
+  <text x="20" y="376" font-size="10.7" fill="#59645d">图示假设“苹果”是一个 token，且把语义倾向写成可读描述；真实切分和具体坐标由模型决定，不能直接从单维读出“水果度”。</text>
+</svg>

@@ -1,0 +1,91 @@
+<svg viewBox="0 0 820 310" role="img" aria-label="one-hot 与 embedding 的对照：同一个 id 1 的 token 狗，在 one-hot 中只有一格是 1，在 embedding 表中是三个可学习的数；任意两个不同 one-hot 的点积为零。" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <text x="20" y="24" font-size="13" fill="#1a2b23" font-weight="650">同一个 token：one-hot 只标身份，embedding 给出可学习的坐标</text>
+  <text x="20" y="45" font-size="11.5" fill="#59645d">例：V = 4、d = 3；两边的行都对应 token id，数值为教学示意。</text>
+
+  <rect x="20" y="58" width="385" height="158" rx="12" fill="#fffdf8" stroke="#d8cfbd" stroke-width="1.1"/>
+  <text x="34" y="80" font-size="12" fill="#1a2b23" font-weight="650">one-hot：V = 4 维，每行只有一个 1</text>
+  <rect x="28" y="113" width="172" height="26" rx="7" fill="#e7f4ef" stroke="#147d6d" stroke-width="1.1"/>
+  <text x="34" y="102" font-size="12.5" fill="#1a2b23" dominant-baseline="central">0　猫</text>
+  <text x="34" y="126" font-size="12.5" fill="#1a2b23" dominant-baseline="central">1　狗</text>
+  <text x="34" y="150" font-size="12.5" fill="#1a2b23" dominant-baseline="central">2　鱼</text>
+  <text x="34" y="174" font-size="12.5" fill="#1a2b23" dominant-baseline="central">3　汽车</text>
+
+  <rect x="92" y="92" width="20" height="20" rx="4" fill="#ffe1d1" stroke="#b9471f"/>
+  <text x="102" y="102" font-size="11.5" fill="#1a2b23" text-anchor="middle" dominant-baseline="central">1</text>
+  <rect x="114" y="92" width="20" height="20" rx="4" fill="#f8f4eb" stroke="#e1d9c8"/>
+  <text x="124" y="102" font-size="11.5" fill="#59645d" text-anchor="middle" dominant-baseline="central">0</text>
+  <rect x="136" y="92" width="20" height="20" rx="4" fill="#f8f4eb" stroke="#e1d9c8"/>
+  <text x="146" y="102" font-size="11.5" fill="#59645d" text-anchor="middle" dominant-baseline="central">0</text>
+  <rect x="158" y="92" width="20" height="20" rx="4" fill="#f8f4eb" stroke="#e1d9c8"/>
+  <text x="168" y="102" font-size="11.5" fill="#59645d" text-anchor="middle" dominant-baseline="central">0</text>
+
+  <rect x="92" y="116" width="20" height="20" rx="4" fill="#f8f4eb" stroke="#e1d9c8"/>
+  <text x="102" y="126" font-size="11.5" fill="#59645d" text-anchor="middle" dominant-baseline="central">0</text>
+  <rect x="114" y="116" width="20" height="20" rx="4" fill="#ffc59a" stroke="#b9471f"/>
+  <text x="124" y="126" font-size="11.5" fill="#1a2b23" text-anchor="middle" dominant-baseline="central">1</text>
+  <rect x="136" y="116" width="20" height="20" rx="4" fill="#f8f4eb" stroke="#e1d9c8"/>
+  <text x="146" y="126" font-size="11.5" fill="#59645d" text-anchor="middle" dominant-baseline="central">0</text>
+  <rect x="158" y="116" width="20" height="20" rx="4" fill="#f8f4eb" stroke="#e1d9c8"/>
+  <text x="168" y="126" font-size="11.5" fill="#59645d" text-anchor="middle" dominant-baseline="central">0</text>
+
+  <rect x="92" y="140" width="20" height="20" rx="4" fill="#f8f4eb" stroke="#e1d9c8"/>
+  <text x="102" y="150" font-size="11.5" fill="#59645d" text-anchor="middle" dominant-baseline="central">0</text>
+  <rect x="114" y="140" width="20" height="20" rx="4" fill="#f8f4eb" stroke="#e1d9c8"/>
+  <text x="124" y="150" font-size="11.5" fill="#59645d" text-anchor="middle" dominant-baseline="central">0</text>
+  <rect x="136" y="140" width="20" height="20" rx="4" fill="#ffe1d1" stroke="#b9471f"/>
+  <text x="146" y="150" font-size="11.5" fill="#1a2b23" text-anchor="middle" dominant-baseline="central">1</text>
+  <rect x="158" y="140" width="20" height="20" rx="4" fill="#f8f4eb" stroke="#e1d9c8"/>
+  <text x="168" y="150" font-size="11.5" fill="#59645d" text-anchor="middle" dominant-baseline="central">0</text>
+
+  <rect x="92" y="164" width="20" height="20" rx="4" fill="#f8f4eb" stroke="#e1d9c8"/>
+  <text x="102" y="174" font-size="11.5" fill="#59645d" text-anchor="middle" dominant-baseline="central">0</text>
+  <rect x="114" y="164" width="20" height="20" rx="4" fill="#f8f4eb" stroke="#e1d9c8"/>
+  <text x="124" y="174" font-size="11.5" fill="#59645d" text-anchor="middle" dominant-baseline="central">0</text>
+  <rect x="136" y="164" width="20" height="20" rx="4" fill="#f8f4eb" stroke="#e1d9c8"/>
+  <text x="146" y="174" font-size="11.5" fill="#59645d" text-anchor="middle" dominant-baseline="central">0</text>
+  <rect x="158" y="164" width="20" height="20" rx="4" fill="#ffe1d1" stroke="#b9471f"/>
+  <text x="168" y="174" font-size="11.5" fill="#1a2b23" text-anchor="middle" dominant-baseline="central">1</text>
+  <text x="206" y="126" font-size="10.5" fill="#147d6d">← id 1 的“狗”</text>
+  <text x="34" y="202" font-size="11" fill="#59645d">不同 token 的 one-hot 点积都为 0：身份分得开，相似度却没写进去。</text>
+
+  <rect x="415" y="58" width="385" height="158" rx="12" fill="#fffdf8" stroke="#d8cfbd" stroke-width="1.1"/>
+  <text x="429" y="80" font-size="12" fill="#1a2b23" font-weight="650">embedding E：V = 4 行 × d = 3 列</text>
+  <rect x="425" y="113" width="242" height="26" rx="7" fill="#e7f4ef" stroke="#147d6d" stroke-width="1.1"/>
+  <text x="430" y="102" font-size="12.5" fill="#1a2b23" dominant-baseline="central">0　猫</text>
+  <text x="430" y="126" font-size="12.5" fill="#1a2b23" dominant-baseline="central">1　狗</text>
+  <text x="430" y="150" font-size="12.5" fill="#1a2b23" dominant-baseline="central">2　鱼</text>
+  <text x="430" y="174" font-size="12.5" fill="#1a2b23" dominant-baseline="central">3　汽车</text>
+
+  <rect x="486" y="92" width="46" height="20" rx="4" fill="#f8f4eb" stroke="#e1d9c8"/>
+  <text x="509" y="102" font-size="11.5" fill="#1a2b23" text-anchor="middle" dominant-baseline="central">0.2</text>
+  <rect x="538" y="92" width="46" height="20" rx="4" fill="#f8f4eb" stroke="#e1d9c8"/>
+  <text x="561" y="102" font-size="11.5" fill="#1a2b23" text-anchor="middle" dominant-baseline="central">0.8</text>
+  <rect x="590" y="92" width="46" height="20" rx="4" fill="#f8f4eb" stroke="#e1d9c8"/>
+  <text x="613" y="102" font-size="11.5" fill="#1a2b23" text-anchor="middle" dominant-baseline="central">−0.1</text>
+
+  <rect x="486" y="116" width="46" height="20" rx="4" fill="#d9f0e9" stroke="#147d6d"/>
+  <text x="509" y="126" font-size="11.5" fill="#1a2b23" text-anchor="middle" dominant-baseline="central">0.3</text>
+  <rect x="538" y="116" width="46" height="20" rx="4" fill="#d9f0e9" stroke="#147d6d"/>
+  <text x="561" y="126" font-size="11.5" fill="#1a2b23" text-anchor="middle" dominant-baseline="central">0.7</text>
+  <rect x="590" y="116" width="46" height="20" rx="4" fill="#d9f0e9" stroke="#147d6d"/>
+  <text x="613" y="126" font-size="11.5" fill="#1a2b23" text-anchor="middle" dominant-baseline="central">0.0</text>
+
+  <rect x="486" y="140" width="46" height="20" rx="4" fill="#f8f4eb" stroke="#e1d9c8"/>
+  <text x="509" y="150" font-size="11.5" fill="#1a2b23" text-anchor="middle" dominant-baseline="central">−0.6</text>
+  <rect x="538" y="140" width="46" height="20" rx="4" fill="#f8f4eb" stroke="#e1d9c8"/>
+  <text x="561" y="150" font-size="11.5" fill="#1a2b23" text-anchor="middle" dominant-baseline="central">0.1</text>
+  <rect x="590" y="140" width="46" height="20" rx="4" fill="#f8f4eb" stroke="#e1d9c8"/>
+  <text x="613" y="150" font-size="11.5" fill="#1a2b23" text-anchor="middle" dominant-baseline="central">0.9</text>
+
+  <rect x="486" y="164" width="46" height="20" rx="4" fill="#f8f4eb" stroke="#e1d9c8"/>
+  <text x="509" y="174" font-size="11.5" fill="#1a2b23" text-anchor="middle" dominant-baseline="central">0.8</text>
+  <rect x="538" y="164" width="46" height="20" rx="4" fill="#f8f4eb" stroke="#e1d9c8"/>
+  <text x="561" y="174" font-size="11.5" fill="#1a2b23" text-anchor="middle" dominant-baseline="central">−0.2</text>
+  <rect x="590" y="164" width="46" height="20" rx="4" fill="#f8f4eb" stroke="#e1d9c8"/>
+  <text x="613" y="174" font-size="11.5" fill="#1a2b23" text-anchor="middle" dominant-baseline="central">0.6</text>
+  <text x="429" y="202" font-size="10.7" fill="#59645d">按 id 取第 1 行：E[1] = (0.3, 0.7, 0.0)；每个格子都是可训练参数。</text>
+
+  <text x="20" y="240" font-size="11.5" fill="#3c4d43">查表与 one-hot 相乘等价：h(狗) = (0, 1, 0, 0)，h(狗)<tspan baseline-shift="super" font-size="8">T</tspan>E = E[1] = (0.3, 0.7, 0.0)。</text>
+  <text x="20" y="264" font-size="11.5" fill="#59645d">one-hot 用 V 个 0/1 标身份，任意两行正交；embedding 的 d 个小数是学出来的，方向可以承载相似性。</text>
+  <text x="20" y="288" font-size="11.5" fill="#59645d">V = 4、d = 3 的示意表只有 12 个参数；真实模型的行更多、列更宽。数值仅为教学示意。</text>
+</svg>

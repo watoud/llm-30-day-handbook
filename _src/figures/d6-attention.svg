@@ -1,0 +1,46 @@
+<svg viewBox="0 0 820 366" role="img" aria-label="注意力机制：token 经过 Q、K、V 投影，用 QK 点积得到分数，经过因果掩码与 softmax 后对 V 加权求和。">
+  <defs><marker id="d6-arrow" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#59645d"/></marker></defs>
+  <text x="22" y="24" font-size="11" fill="#59645d" text-anchor="start" font-weight="500" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" dominant-baseline="central">每个 token 生成 Q、K、V 三个向量</text>
+  <rect x="28" y="45" width="62" height="35" rx="8" fill="#fffaf0" stroke="#b9b09f" stroke-width="1.2"/><text x="59" y="63" font-size="13" fill="#1a2b23" text-anchor="middle" font-weight="650" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif" dominant-baseline="central">我</text>
+  <rect x="98" y="45" width="62" height="35" rx="8" fill="#fffaf0" stroke="#b9b09f" stroke-width="1.2"/><text x="129" y="63" font-size="13" fill="#1a2b23" text-anchor="middle" font-weight="650" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif" dominant-baseline="central">爱</text>
+  <rect x="168" y="45" width="62" height="35" rx="8" fill="#fffaf0" stroke="#b9b09f" stroke-width="1.2"/><text x="199" y="63" font-size="13" fill="#1a2b23" text-anchor="middle" font-weight="650" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif" dominant-baseline="central">大</text>
+  <rect x="238" y="45" width="62" height="35" rx="8" fill="#fffaf0" stroke="#b9b09f" stroke-width="1.2"/><text x="269" y="63" font-size="13" fill="#1a2b23" text-anchor="middle" font-weight="650" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif" dominant-baseline="central">模型</text>
+  <text x="318" y="62" font-size="22" fill="#59645d" text-anchor="start" font-weight="500" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif" dominant-baseline="central">→</text>
+  <rect x="344" y="44" width="52" height="37" rx="9" fill="#dfe6ff" stroke="#3f61e8" stroke-width="1.2"/><text x="370" y="63" font-size="17" fill="#3f61e8" text-anchor="middle" font-weight="650" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif" dominant-baseline="central">Q</text>
+  <rect x="403" y="44" width="52" height="37" rx="9" fill="#ffe1d1" stroke="#b9471f" stroke-width="1.2"/><text x="429" y="63" font-size="17" fill="#b9471f" text-anchor="middle" font-weight="650" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif" dominant-baseline="central">K</text>
+  <rect x="462" y="44" width="52" height="37" rx="9" fill="#d9f0e9" stroke="#147d6d" stroke-width="1.2"/><text x="488" y="63" font-size="17" fill="#147d6d" text-anchor="middle" font-weight="650" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif" dominant-baseline="central">V</text>
+  <text x="529" y="62" font-size="11" fill="#3c4d43" text-anchor="start" font-weight="500" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" dominant-baseline="central">Q = XW_Q，K = XW_K，V = XW_V</text>
+  <text x="22" y="112" font-size="12" fill="#1a2b23" text-anchor="start" font-weight="650" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif" dominant-baseline="central">分数矩阵 = QKᵀ / √d_k</text>
+  <text x="22" y="133" font-size="11" fill="#59645d" text-anchor="start" font-weight="500" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif" dominant-baseline="central">每一行是“这个位置想从别处拿多少信息”</text>
+  <!-- 4x4 heat grid -->
+  <g font-family="-apple-system, BlinkMacSystemFont, PingFang SC, sans-serif" font-size="11" text-anchor="middle">
+    <text x="448" y="104" font-size="10" fill="#69756d">看过去的 token →</text>
+    <text x="429" y="150" font-size="10" fill="#69756d" text-anchor="end">我</text>
+    <text x="429" y="184" font-size="10" fill="#69756d" text-anchor="end">爱</text>
+    <text x="429" y="218" font-size="10" fill="#69756d" text-anchor="end">大</text>
+    <text x="429" y="252" font-size="10" fill="#69756d" text-anchor="end">模型</text>
+    <text x="462" y="125" font-size="9.5" fill="#69756d">我</text><text x="494" y="125" font-size="9.5" fill="#69756d">爱</text><text x="526" y="125" font-size="9.5" fill="#69756d">大</text><text x="558" y="125" font-size="9.5" fill="#69756d">模型</text>
+    <rect x="446" y="135" width="32" height="28" rx="5" fill="#b9471f" opacity=".9"/><text x="462" y="150" fill="#fff">1</text>
+    <rect x="478" y="135" width="32" height="28" rx="5" fill="#e5ddcf"/><text x="494" y="150" fill="#9a9487">−∞</text>
+    <rect x="510" y="135" width="32" height="28" rx="5" fill="#e5ddcf"/><text x="526" y="150" fill="#9a9487">−∞</text>
+    <rect x="542" y="135" width="32" height="28" rx="5" fill="#e5ddcf"/><text x="558" y="150" fill="#9a9487">−∞</text>
+    <rect x="446" y="169" width="32" height="28" rx="5" fill="#f6aa7e"/><text x="462" y="184" font-size="9">.4</text>
+    <rect x="478" y="169" width="32" height="28" rx="5" fill="#b9471f"/><text x="494" y="184" fill="#fff" font-size="9">.6</text>
+    <rect x="510" y="169" width="32" height="28" rx="5" fill="#e5ddcf"/><text x="526" y="184" fill="#9a9487">−∞</text>
+    <rect x="542" y="169" width="32" height="28" rx="5" fill="#e5ddcf"/><text x="558" y="184" fill="#9a9487">−∞</text>
+    <rect x="446" y="203" width="32" height="28" rx="5" fill="#f0c3a6"/><text x="462" y="218" font-size="9">.2</text>
+    <rect x="478" y="203" width="32" height="28" rx="5" fill="#f5a778"/><text x="494" y="218" font-size="9">.3</text>
+    <rect x="510" y="203" width="32" height="28" rx="5" fill="#b9471f"/><text x="526" y="218" fill="#fff" font-size="9">.5</text>
+    <rect x="542" y="203" width="32" height="28" rx="5" fill="#e5ddcf"/><text x="558" y="218" fill="#9a9487">−∞</text>
+    <rect x="446" y="237" width="32" height="28" rx="5" fill="#f9eadc"/><text x="462" y="252" font-size="9">.1</text>
+    <rect x="478" y="237" width="32" height="28" rx="5" fill="#f2c7aa"/><text x="494" y="252" font-size="9">.2</text>
+    <rect x="510" y="237" width="32" height="28" rx="5" fill="#f3a477"/><text x="526" y="252" font-size="9">.3</text>
+    <rect x="542" y="237" width="32" height="28" rx="5" fill="#b9471f"/><text x="558" y="252" fill="#fff" font-size="9">.4</text>
+  </g>
+  <text x="446" y="286" font-size="11" fill="#59645d" text-anchor="start" font-weight="500" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif" dominant-baseline="central">mask：未来位置 −∞ → softmax 后为 0</text>
+  <line x1="587" y1="201" x2="628" y2="201" stroke="#59645d" stroke-width="1.5" marker-end="url(#d6-arrow)"/>
+  <rect x="635" y="161" width="162" height="80" rx="16" fill="#d9f0e9" stroke="#147d6d" stroke-width="1.2"/><text x="716" y="193" font-size="15" fill="#1a2b23" text-anchor="middle" font-weight="650" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif" dominant-baseline="central">新的表示</text><text x="716" y="212" font-size="10.5" fill="#59645d" text-anchor="middle" font-weight="500" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif" dominant-baseline="central">∑ 权重 × V，逐头加权后拼接</text>
+  <text x="22" y="308" font-size="11" fill="#59645d" text-anchor="start" font-weight="500" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif" dominant-baseline="central">注意力权重是信息路由，不等于可解释性证明。</text>
+  <text x="22" y="340" font-size="11.5" fill="#3c4d43" text-anchor="start" font-weight="500" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif" dominant-baseline="central">复杂度提醒：n 个 token 两两打分，标准注意力约 O(n²·d)；长上下文变贵主要贵在这里。</text>
+  <line x1="22" y1="323" x2="798" y2="323" stroke="#b9b09f" stroke-width=".7"/>
+</svg>
