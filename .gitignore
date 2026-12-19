@@ -3,3 +3,10 @@
 .chrome_test/
 .ssh_known_hosts
 _preview/
+
+# Local-only deployment configuration, notes and staging
+deploy/
+deploy.sh
+PROJECT_CONTEXT.md
+.publish-*/
+.publish-secret
