@@ -1,0 +1,61 @@
+<svg viewBox="0 0 820 400" role="img" aria-label="评测闭环：离线评测之后做切片分析，再灰度发布，观察线上指标，把失败样例回流到测试集。旁边注明题库泄露、裁判偏好和只考背诵会让分数失真。" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <marker id="d18e-arrow" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#59645d"/>
+    </marker>
+  </defs>
+
+  <text x="20" y="24" font-size="13" fill="#1a2b23" font-weight="650">评测不是一次考试，而是一条会回流的闭环</text>
+  <text x="20" y="45" font-size="11.5" fill="#59645d">离线分数只是起点。切片告诉你谁在失败，灰度限制伤害，线上指标决定是否真的更好，失败样例要回到测试集。</text>
+
+  <rect x="20" y="68" width="140" height="70" rx="11" fill="#f1f4ff" stroke="#aebbea"/>
+  <text x="90" y="96" font-size="12.5" fill="#1a2b23" text-anchor="middle" font-weight="650">① 离线评测</text>
+  <text x="90" y="116" font-size="10.5" fill="#59645d" text-anchor="middle">独立集 · 固定版本</text>
+
+  <line x1="164" y1="103" x2="186" y2="103" stroke="#59645d" stroke-width="1.3" marker-end="url(#d18e-arrow)"/>
+
+  <rect x="190" y="68" width="140" height="70" rx="11" fill="#fffdf8" stroke="#cfc4b3"/>
+  <text x="260" y="96" font-size="12.5" fill="#1a2b23" text-anchor="middle" font-weight="650">② 切片分析</text>
+  <text x="260" y="116" font-size="10.5" fill="#59645d" text-anchor="middle">难度 / 租户 / 题型</text>
+
+  <line x1="334" y1="103" x2="356" y2="103" stroke="#59645d" stroke-width="1.3" marker-end="url(#d18e-arrow)"/>
+
+  <rect x="360" y="68" width="140" height="70" rx="11" fill="#fff7ef" stroke="#d6a57d"/>
+  <text x="430" y="96" font-size="12.5" fill="#1a2b23" text-anchor="middle" font-weight="650">③ 灰度发布</text>
+  <text x="430" y="116" font-size="10.5" fill="#59645d" text-anchor="middle">小流量 · 可回滚</text>
+
+  <line x1="504" y1="103" x2="526" y2="103" stroke="#59645d" stroke-width="1.3" marker-end="url(#d18e-arrow)"/>
+
+  <rect x="530" y="68" width="140" height="70" rx="11" fill="#e7f4ef" stroke="#7ba79c"/>
+  <text x="600" y="96" font-size="12.5" fill="#1a2b23" text-anchor="middle" font-weight="650">④ 线上指标</text>
+  <text x="600" y="116" font-size="10.5" fill="#59645d" text-anchor="middle">成功 · 成本 · 护栏</text>
+
+  <line x1="674" y1="103" x2="696" y2="103" stroke="#59645d" stroke-width="1.3" marker-end="url(#d18e-arrow)"/>
+
+  <rect x="700" y="68" width="100" height="70" rx="11" fill="#fffdf8" stroke="#cfc4b3"/>
+  <text x="750" y="96" font-size="12.5" fill="#1a2b23" text-anchor="middle" font-weight="650">⑤ 回流</text>
+  <text x="750" y="116" font-size="10.5" fill="#59645d" text-anchor="middle">失败样例</text>
+
+  <path d="M 750 140 L 750 168 L 90 168 L 90 142" fill="none" stroke="#3f61e8" stroke-width="1.5" marker-end="url(#d18e-arrow)"/>
+  <text x="420" y="186" font-size="11" fill="#3f61e8" text-anchor="middle">线上失败回到测试集，但 hold-out 仍不用于日常调参</text>
+
+  <text x="20" y="214" font-size="11.2" fill="#a33c18" font-weight="650">招聘面试类比：分数失真的三种常见方式</text>
+  <rect x="20" y="226" width="250" height="78" rx="11" fill="#fff7ef" stroke="#d6a57d"/>
+  <text x="145" y="252" font-size="12" fill="#1a2b23" text-anchor="middle" font-weight="650">题库泄露</text>
+  <text x="145" y="272" font-size="10.5" fill="#59645d" text-anchor="middle">公开基准进了预训练</text>
+  <text x="145" y="288" font-size="10.5" fill="#59645d" text-anchor="middle">高分可能只是见过题</text>
+
+  <rect x="285" y="226" width="250" height="78" rx="11" fill="#fff7ef" stroke="#d6a57d"/>
+  <text x="410" y="252" font-size="12" fill="#1a2b23" text-anchor="middle" font-weight="650">面试官偏好</text>
+  <text x="410" y="272" font-size="10.5" fill="#59645d" text-anchor="middle">位置、长度、自我风格</text>
+  <text x="410" y="288" font-size="10.5" fill="#59645d" text-anchor="middle">裁判分不等于业务成功</text>
+
+  <rect x="550" y="226" width="250" height="78" rx="11" fill="#fff7ef" stroke="#d6a57d"/>
+  <text x="675" y="252" font-size="12" fill="#1a2b23" text-anchor="middle" font-weight="650">只考背诵</text>
+  <text x="675" y="272" font-size="10.5" fill="#59645d" text-anchor="middle">指标与目标任务错位</text>
+  <text x="675" y="288" font-size="10.5" fill="#59645d" text-anchor="middle">构念效度不够</text>
+
+  <rect x="20" y="320" width="780" height="60" rx="11" fill="#fffdf8" stroke="#cfc4b3"/>
+  <text x="36" y="342" font-size="11.5" fill="#1a2b23" font-weight="650">发布时至少同时给出</text>
+  <text x="36" y="362" font-size="11.2" fill="#3c4d43">样本量 n、点估计、不确定区间、切片结果、成本与护栏。n=200、准确率 70% 时，标准误约 0.032，区间大约宽十几个百分点。</text>
+</svg>

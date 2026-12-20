@@ -1,0 +1,65 @@
+<svg viewBox="0 0 820 440" role="img" aria-label="可解释性对照：左侧线性探针只读隐藏激活，得到属性分数；右侧激活修补把干净激活写入损坏前向，用 logit 差计算恢复率。探针能读出不等于模型在用。" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <marker id="d26pp-arrow" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#59645d"/>
+    </marker>
+    <marker id="d26pp-arrow-blue" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#3f61e8"/>
+    </marker>
+    <marker id="d26pp-arrow-orange" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#a33c18"/>
+    </marker>
+  </defs>
+
+  <text x="20" y="24" font-size="13" fill="#1a2b23" font-weight="650">体检的两步：探针是抽血化验，修补是对照实验</text>
+  <text x="20" y="45" font-size="11.5" fill="#59645d">读得出，只说明信息在激活里；写回去之后行为按预测变，才开始接近因果证据。数字为教学示意。</text>
+
+  <rect x="20" y="60" width="380" height="250" rx="11" fill="#f1f4ff" stroke="#aebbea"/>
+  <text x="36" y="84" font-size="12.5" fill="#3f61e8" font-weight="650">探针 · 只读</text>
+  <text x="36" y="104" font-size="11" fill="#59645d">不改模型，只问：这一层能不能读出该属性？</text>
+
+  <rect x="40" y="118" width="150" height="52" rx="9" fill="#fffdf8" stroke="#cfc4b3"/>
+  <text x="115" y="139" font-size="11.5" fill="#1a2b23" text-anchor="middle" font-weight="650">第 ℓ 层激活 h</text>
+  <text x="115" y="157" font-size="10.5" fill="#59645d" text-anchor="middle">例如 3 维教学向量</text>
+
+  <line x1="196" y1="144" x2="218" y2="144" stroke="#3f61e8" stroke-width="1.3" marker-end="url(#d26pp-arrow-blue)"/>
+
+  <rect x="226" y="118" width="154" height="52" rx="9" fill="#fffdf8" stroke="#aebbea"/>
+  <text x="303" y="139" font-size="11.5" fill="#1a2b23" text-anchor="middle" font-weight="650">线性探针 w·h+b</text>
+  <text x="303" y="157" font-size="10.5" fill="#59645d" text-anchor="middle">正例 0.72 / 负例 −0.74</text>
+
+  <rect x="40" y="186" width="340" height="50" rx="9" fill="#fffdf8" stroke="#cfc4b3"/>
+  <text x="210" y="207" font-size="11.5" fill="#1a2b23" text-anchor="middle">留出集 180/200 = 0.90</text>
+  <text x="210" y="225" font-size="10.5" fill="#59645d" text-anchor="middle">结论只到：该属性可被线性读出</text>
+
+  <text x="36" y="258" font-size="11.2" fill="#a33c18">不能推出：模型做任务时用了这个方向</text>
+  <text x="36" y="278" font-size="11.2" fill="#59645d">下一步必须做干预，而不是把准确率写成机制。</text>
+  <text x="36" y="298" font-size="11.2" fill="#59645d">探针容量、数据偏差、层选择都会制造假阳性。</text>
+
+  <rect x="420" y="60" width="380" height="250" rx="11" fill="#fff7ef" stroke="#d6a57d"/>
+  <text x="436" y="84" font-size="12.5" fill="#a33c18" font-weight="650">激活修补 · 写入</text>
+  <text x="436" y="104" font-size="11" fill="#59645d">把干净激活换进损坏前向，看答案是否被救回。</text>
+
+  <rect x="440" y="118" width="160" height="44" rx="9" fill="#fffdf8" stroke="#cfc4b3"/>
+  <text x="520" y="136" font-size="11.2" fill="#1a2b23" text-anchor="middle" font-weight="650">干净 LD = 2.4</text>
+  <text x="520" y="152" font-size="10.5" fill="#59645d" text-anchor="middle">损坏 LD = 0.3</text>
+
+  <line x1="606" y1="140" x2="628" y2="140" stroke="#a33c18" stroke-width="1.3" marker-end="url(#d26pp-arrow-orange)"/>
+
+  <rect x="636" y="118" width="144" height="44" rx="9" fill="#fffdf8" stroke="#d6a57d"/>
+  <text x="708" y="136" font-size="11.2" fill="#1a2b23" text-anchor="middle" font-weight="650">修补后 LD = 1.8</text>
+  <text x="708" y="152" font-size="10.5" fill="#59645d" text-anchor="middle">随机方向 0.45</text>
+
+  <rect x="440" y="178" width="340" height="54" rx="9" fill="#fffdf8" stroke="#cfc4b3"/>
+  <text x="610" y="199" font-size="11.3" fill="#1a2b23" text-anchor="middle">恢复率 (1.8−0.3)/(2.4−0.3) ≈ 0.714</text>
+  <text x="610" y="218" font-size="10.5" fill="#59645d" text-anchor="middle">随机对照 (0.45−0.3)/2.1 ≈ 0.071</text>
+
+  <text x="436" y="256" font-size="11.2" fill="#1a2b23">对照通过：这一处激活对这对提示有贡献</text>
+  <text x="436" y="276" font-size="11.2" fill="#59645d">仍不能说：所有同类行为都只靠这一个位置。</text>
+  <text x="436" y="296" font-size="11.2" fill="#59645d">还要换样本、换模板，并检查副作用指标。</text>
+
+  <rect x="20" y="326" width="780" height="94" rx="11" fill="#e7f4ef" stroke="#7ba79c"/>
+  <text x="36" y="350" font-size="12" fill="#1a2b23" font-weight="650">合在一起才像一次完整的体检</text>
+  <text x="36" y="374" font-size="11.3" fill="#3c4d43">先用探针提名嫌疑人 → 再用修补或消融当庭对质 → 用同范数随机方向做对照 → 在未用于发现的样本上复现。</text>
+  <text x="36" y="396" font-size="11.3" fill="#3c4d43">注意力热力图和模型自己写的思维链，都还停在“读”这一侧，不能代替写入实验。</text>
+</svg>

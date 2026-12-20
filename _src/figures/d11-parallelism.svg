@@ -1,0 +1,77 @@
+<svg viewBox="0 0 820 450" role="img" aria-label="四张 GPU 在数据并行、张量并行和流水线并行下分别持有什么：数据并行每卡一份完整模型、各吃不同样本；张量并行每卡持有同一层矩阵的一片；流水线并行每卡持有不同的层。图为教学示意。" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <marker id="d11p-arrow" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#59645d"/>
+    </marker>
+  </defs>
+
+  <text x="20" y="24" font-size="13" fill="#1a2b23" font-weight="650">4 张 GPU：三种切法，每张卡手里的东西不同</text>
+  <text x="20" y="44" font-size="11.5" fill="#59645d">数据并行切样本，张量并行切一层里的矩阵，流水线并行切层。通信内容和频率跟着切法走。教学示意。</text>
+
+  <!-- column headers -->
+  <text x="118" y="68" font-size="11" fill="#59645d" text-anchor="middle">GPU 0</text>
+  <text x="278" y="68" font-size="11" fill="#59645d" text-anchor="middle">GPU 1</text>
+  <text x="438" y="68" font-size="11" fill="#59645d" text-anchor="middle">GPU 2</text>
+  <text x="598" y="68" font-size="11" fill="#59645d" text-anchor="middle">GPU 3</text>
+
+  <!-- DP row -->
+  <text x="20" y="96" font-size="12" fill="#3f61e8" font-weight="650">数据并行 DP　切 batch，不切模型</text>
+  <rect x="58" y="106" width="120" height="62" rx="10" fill="#f1f4ff" stroke="#aebbea"/>
+  <text x="118" y="128" font-size="11.5" fill="#1a2b23" text-anchor="middle" font-weight="650">完整模型</text>
+  <text x="118" y="146" font-size="10.5" fill="#59645d" text-anchor="middle">样本 0,4,8…</text>
+  <rect x="218" y="106" width="120" height="62" rx="10" fill="#f1f4ff" stroke="#aebbea"/>
+  <text x="278" y="128" font-size="11.5" fill="#1a2b23" text-anchor="middle" font-weight="650">完整模型</text>
+  <text x="278" y="146" font-size="10.5" fill="#59645d" text-anchor="middle">样本 1,5,9…</text>
+  <rect x="378" y="106" width="120" height="62" rx="10" fill="#f1f4ff" stroke="#aebbea"/>
+  <text x="438" y="128" font-size="11.5" fill="#1a2b23" text-anchor="middle" font-weight="650">完整模型</text>
+  <text x="438" y="146" font-size="10.5" fill="#59645d" text-anchor="middle">样本 2,6,10…</text>
+  <rect x="538" y="106" width="120" height="62" rx="10" fill="#f1f4ff" stroke="#aebbea"/>
+  <text x="598" y="128" font-size="11.5" fill="#1a2b23" text-anchor="middle" font-weight="650">完整模型</text>
+  <text x="598" y="146" font-size="10.5" fill="#59645d" text-anchor="middle">样本 3,7,11…</text>
+  <rect x="672" y="112" width="128" height="50" rx="9" fill="#fffdf8" stroke="#cfc4b3"/>
+  <text x="736" y="132" font-size="11" fill="#1a2b23" text-anchor="middle" font-weight="650">梯度 all-reduce</text>
+  <text x="736" y="148" font-size="10" fill="#59645d" text-anchor="middle">每步一次，量大</text>
+
+  <!-- TP row -->
+  <text x="20" y="196" font-size="12" fill="#a33c18" font-weight="650">张量并行 TP　切同一层的大矩阵</text>
+  <rect x="58" y="206" width="120" height="62" rx="10" fill="#fff7ef" stroke="#d6a57d"/>
+  <text x="118" y="228" font-size="11.5" fill="#1a2b23" text-anchor="middle" font-weight="650">第 ℓ 层 · 片 0</text>
+  <text x="118" y="246" font-size="10.5" fill="#59645d" text-anchor="middle">部分注意力头 / 列</text>
+  <rect x="218" y="206" width="120" height="62" rx="10" fill="#fff7ef" stroke="#d6a57d"/>
+  <text x="278" y="228" font-size="11.5" fill="#1a2b23" text-anchor="middle" font-weight="650">第 ℓ 层 · 片 1</text>
+  <text x="278" y="246" font-size="10.5" fill="#59645d" text-anchor="middle">部分注意力头 / 列</text>
+  <rect x="378" y="206" width="120" height="62" rx="10" fill="#fff7ef" stroke="#d6a57d"/>
+  <text x="438" y="228" font-size="11.5" fill="#1a2b23" text-anchor="middle" font-weight="650">第 ℓ 层 · 片 2</text>
+  <text x="438" y="246" font-size="10.5" fill="#59645d" text-anchor="middle">部分注意力头 / 列</text>
+  <rect x="538" y="206" width="120" height="62" rx="10" fill="#fff7ef" stroke="#d6a57d"/>
+  <text x="598" y="228" font-size="11.5" fill="#1a2b23" text-anchor="middle" font-weight="650">第 ℓ 层 · 片 3</text>
+  <text x="598" y="246" font-size="10.5" fill="#59645d" text-anchor="middle">部分注意力头 / 列</text>
+  <rect x="672" y="212" width="128" height="50" rx="9" fill="#fffdf8" stroke="#cfc4b3"/>
+  <text x="736" y="232" font-size="11" fill="#1a2b23" text-anchor="middle" font-weight="650">层内 all-reduce</text>
+  <text x="736" y="248" font-size="10" fill="#59645d" text-anchor="middle">每层都要，要快</text>
+
+  <!-- PP row -->
+  <text x="20" y="296" font-size="12" fill="#147d6d" font-weight="650">流水线并行 PP　按层切成阶段</text>
+  <rect x="58" y="306" width="120" height="62" rx="10" fill="#e7f4ef" stroke="#7ba79c"/>
+  <text x="118" y="328" font-size="11.5" fill="#1a2b23" text-anchor="middle" font-weight="650">层 1–8</text>
+  <text x="118" y="346" font-size="10.5" fill="#59645d" text-anchor="middle">阶段 0</text>
+  <rect x="218" y="306" width="120" height="62" rx="10" fill="#e7f4ef" stroke="#7ba79c"/>
+  <text x="278" y="328" font-size="11.5" fill="#1a2b23" text-anchor="middle" font-weight="650">层 9–16</text>
+  <text x="278" y="346" font-size="10.5" fill="#59645d" text-anchor="middle">阶段 1</text>
+  <rect x="378" y="306" width="120" height="62" rx="10" fill="#e7f4ef" stroke="#7ba79c"/>
+  <text x="438" y="328" font-size="11.5" fill="#1a2b23" text-anchor="middle" font-weight="650">层 17–24</text>
+  <text x="438" y="346" font-size="10.5" fill="#59645d" text-anchor="middle">阶段 2</text>
+  <rect x="538" y="306" width="120" height="62" rx="10" fill="#e7f4ef" stroke="#7ba79c"/>
+  <text x="598" y="328" font-size="11.5" fill="#1a2b23" text-anchor="middle" font-weight="650">层 25–32</text>
+  <text x="598" y="346" font-size="10.5" fill="#59645d" text-anchor="middle">阶段 3</text>
+  <line x1="180" y1="337" x2="214" y2="337" stroke="#59645d" stroke-width="1.3" marker-end="url(#d11p-arrow)"/>
+  <line x1="340" y1="337" x2="374" y2="337" stroke="#59645d" stroke-width="1.3" marker-end="url(#d11p-arrow)"/>
+  <line x1="500" y1="337" x2="534" y2="337" stroke="#59645d" stroke-width="1.3" marker-end="url(#d11p-arrow)"/>
+  <rect x="672" y="312" width="128" height="50" rx="9" fill="#fffdf8" stroke="#cfc4b3"/>
+  <text x="736" y="332" font-size="11" fill="#1a2b23" text-anchor="middle" font-weight="650">相邻阶段传激活</text>
+  <text x="736" y="348" font-size="10" fill="#59645d" text-anchor="middle">有气泡，靠 micro-batch</text>
+
+  <text x="20" y="400" font-size="11.2" fill="#3c4d43">ZeRO / FSDP 仍按样本做数据并行，但把优化器状态、梯度乃至参数切到各卡，用时再聚集。它常和 TP、PP 叠在一起。</text>
+  <text x="20" y="420" font-size="11.2" fill="#59645d">原则：通信最频繁的切分（通常是 TP）放在节点内高带宽互联上；跨机尽量走通信量更可控的 DP / PP。</text>
+  <text x="20" y="438" font-size="11.2" fill="#59645d">层号按 32 层模型均分，只为示意。真实训练还会叠加序列并行、激活重算，并且几乎从不用单一一种切法打天下。</text>
+</svg>

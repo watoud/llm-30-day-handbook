@@ -1,0 +1,55 @@
+<svg viewBox="0 0 820 450" role="img" aria-label="左侧等高线上三条下山轨迹：SGD 左右抖动，Momentum 更顺并略有过冲，Adam 较快贴近谷底。右侧是学习率先 warmup 再 cosine 衰减的曲线。轨迹与曲线为教学示意。" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <marker id="d9o-arrow" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#59645d"/>
+    </marker>
+  </defs>
+
+  <text x="20" y="24" font-size="13" fill="#1a2b23" font-weight="650">下山的三种走法，以及学习率怎样先升后降</text>
+  <text x="20" y="44" font-size="11.5" fill="#59645d">左图轨迹为教学示意，用来对比抖动、惯性和分方向步长；右图对应 warmup 100 步、总长 1000 步的日程。</text>
+
+  <rect x="20" y="58" width="430" height="300" rx="11" fill="#fffdf8" stroke="#cfc4b3"/>
+  <text x="36" y="78" font-size="12" fill="#1a2b23" font-weight="650">损失等高线：从起点走到谷底</text>
+
+  <ellipse cx="250" cy="230" rx="168" ry="92" fill="none" stroke="#cfc4b3" stroke-width="1.2"/>
+  <ellipse cx="250" cy="230" rx="126" ry="68" fill="none" stroke="#cfc4b3" stroke-width="1.2"/>
+  <ellipse cx="250" cy="230" rx="84" ry="46" fill="none" stroke="#aebbea" stroke-width="1.2"/>
+  <ellipse cx="250" cy="230" rx="44" ry="24" fill="none" stroke="#7ba79c" stroke-width="1.2"/>
+  <circle cx="250" cy="230" r="5" fill="#147d6d"/>
+  <text x="262" y="226" font-size="10.5" fill="#147d6d">谷底</text>
+
+  <circle cx="92" cy="128" r="4.5" fill="#1a2b23"/>
+  <text x="100" y="122" font-size="10.5" fill="#59645d">起点</text>
+
+  <polyline points="92,128 128,168 108,198 150,214 132,246 176,252 164,230 198,236 214,228 236,232 250,230" fill="none" stroke="#a33c18" stroke-width="2"/>
+  <polyline points="92,128 140,150 176,176 206,198 228,214 244,224 250,230" fill="none" stroke="#3f61e8" stroke-width="2"/>
+  <polyline points="92,128 132,142 168,162 198,186 222,206 240,220 252,228 250,230" fill="none" stroke="#147d6d" stroke-width="2"/>
+
+  <rect x="36" y="312" width="12" height="4" fill="#a33c18"/>
+  <text x="54" y="318" font-size="10.5" fill="#a33c18">SGD：沿陡壁来回抖</text>
+  <rect x="176" y="312" width="12" height="4" fill="#3f61e8"/>
+  <text x="194" y="318" font-size="10.5" fill="#3f61e8">Momentum：更顺，可能过冲</text>
+  <rect x="36" y="330" width="12" height="4" fill="#147d6d"/>
+  <text x="54" y="336" font-size="10.5" fill="#147d6d">Adam：每个方向单独配步长</text>
+  <text x="200" y="336" font-size="10.5" fill="#59645d">椭圆越靠内，损失越低。轨迹为教学示意。</text>
+
+  <rect x="466" y="58" width="334" height="300" rx="11" fill="#fffdf8" stroke="#cfc4b3"/>
+  <text x="482" y="78" font-size="12" fill="#1a2b23" font-weight="650">学习率日程：warmup + cosine</text>
+
+  <line x1="510" y1="300" x2="770" y2="300" stroke="#59645d" stroke-width="1.2"/>
+  <line x1="510" y1="300" x2="510" y2="100" stroke="#59645d" stroke-width="1.2"/>
+  <text x="500" y="304" font-size="10" fill="#59645d" text-anchor="end">0</text>
+  <text x="770" y="318" font-size="10.5" fill="#59645d" text-anchor="end">step</text>
+  <text x="498" y="108" font-size="10.5" fill="#59645d" text-anchor="end">η</text>
+
+  <polyline points="510,300 536,248 562,196 588,144 614,148 640,158 666,176 692,204 718,236 744,268 770,286" fill="none" stroke="#3f61e8" stroke-width="2.2"/>
+  <line x1="588" y1="100" x2="588" y2="300" stroke="#d6a57d" stroke-width="1.1" stroke-dasharray="4 3"/>
+  <text x="588" y="96" font-size="10.5" fill="#a33c18" text-anchor="middle">warmup 结束</text>
+  <text x="536" y="250" font-size="10.5" fill="#3f61e8">先升</text>
+  <text x="700" y="210" font-size="10.5" fill="#3f61e8">再降</text>
+  <text x="482" y="338" font-size="10.5" fill="#59645d">峰值过后按余弦降到较小的最低学习率。</text>
+
+  <text x="20" y="384" font-size="11.3" fill="#3c4d43">SGD 每步只看当前梯度；动量记住最近的方向；Adam 再用梯度平方为每个参数缩放步长。</text>
+  <text x="20" y="406" font-size="11.2" fill="#59645d">学习率仍是最大的旋钮之一：太早用峰值，初期容易抖；后期不衰减，谷底附近容易来回晃。</text>
+  <text x="20" y="428" font-size="11.2" fill="#59645d">图中曲线对应教学日程：总步数 1000，前 100 步线性 warmup，其后 cosine 降到峰值的十分之一。</text>
+</svg>

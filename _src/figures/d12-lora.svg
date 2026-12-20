@@ -1,0 +1,66 @@
+<svg viewBox="0 0 820 430" role="img" aria-label="LoRA 结构：冻结的大矩阵 W 走主干，输入 x 另经低秩矩阵 A 降到 r 维，再经 B 升回输出维，乘以 α/r 后与 Wx 相加。训练开始时 B 为 0，旁路增量为 0。形状以 d=4096、r=8 为教学示例。" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <marker id="d12l-arrow" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#59645d"/>
+    </marker>
+    <marker id="d12l-arrow-blue" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#3f61e8"/>
+    </marker>
+    <marker id="d12l-arrow-orange" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#a33c18"/>
+    </marker>
+  </defs>
+
+  <text x="20" y="24" font-size="13" fill="#1a2b23" font-weight="650">LoRA：冻结 W，只训练一条低秩旁路</text>
+  <text x="20" y="44" font-size="11.5" fill="#59645d">主干仍是原来的矩阵乘；旁路把 d 维先压到 r 维再升回去。示例 d_in = d_out = 4096，r = 8。数字为教学示意。</text>
+
+  <!-- input -->
+  <rect x="20" y="168" width="88" height="56" rx="10" fill="#fffdf8" stroke="#cfc4b3"/>
+  <text x="64" y="190" font-size="13" fill="#1a2b23" text-anchor="middle" font-weight="650">x</text>
+  <text x="64" y="208" font-size="10.5" fill="#59645d" text-anchor="middle">d_in = 4096</text>
+
+  <!-- split arrows -->
+  <path d="M 108 184 L 148 184 L 148 108 L 188 108" fill="none" stroke="#3f61e8" stroke-width="1.5" marker-end="url(#d12l-arrow-blue)"/>
+  <path d="M 108 208 L 148 208 L 148 292 L 188 292" fill="none" stroke="#a33c18" stroke-width="1.5" marker-end="url(#d12l-arrow-orange)"/>
+
+  <!-- frozen W -->
+  <rect x="192" y="72" width="250" height="78" rx="11" fill="#f1f4ff" stroke="#aebbea"/>
+  <text x="317" y="96" font-size="13" fill="#1a2b23" text-anchor="middle" font-weight="650">冻结的 W</text>
+  <text x="317" y="116" font-size="11.5" fill="#3f61e8" text-anchor="middle">形状 4096 × 4096</text>
+  <text x="317" y="134" font-size="11" fill="#59645d" text-anchor="middle">16,777,216 个参数，不更新</text>
+
+  <!-- LoRA path -->
+  <rect x="192" y="258" width="118" height="70" rx="11" fill="#fff7ef" stroke="#d6a57d"/>
+  <text x="251" y="282" font-size="13" fill="#1a2b23" text-anchor="middle" font-weight="650">A</text>
+  <text x="251" y="300" font-size="11" fill="#a33c18" text-anchor="middle">8 × 4096</text>
+  <text x="251" y="316" font-size="10.5" fill="#59645d" text-anchor="middle">随机初始化</text>
+
+  <rect x="338" y="258" width="118" height="70" rx="11" fill="#fff7ef" stroke="#d6a57d"/>
+  <text x="397" y="282" font-size="13" fill="#1a2b23" text-anchor="middle" font-weight="650">B</text>
+  <text x="397" y="300" font-size="11" fill="#a33c18" text-anchor="middle">4096 × 8</text>
+  <text x="397" y="316" font-size="10.5" fill="#59645d" text-anchor="middle">初始化为 0</text>
+
+  <line x1="312" y1="293" x2="334" y2="293" stroke="#a33c18" stroke-width="1.5" marker-end="url(#d12l-arrow-orange)"/>
+
+  <rect x="478" y="258" width="118" height="70" rx="11" fill="#fffdf8" stroke="#cfc4b3"/>
+  <text x="537" y="282" font-size="12.5" fill="#1a2b23" text-anchor="middle" font-weight="650">× (α / r)</text>
+  <text x="537" y="300" font-size="11" fill="#59645d" text-anchor="middle">α=16，r=8</text>
+  <text x="537" y="316" font-size="10.5" fill="#59645d" text-anchor="middle">缩放 = 2</text>
+  <line x1="458" y1="293" x2="474" y2="293" stroke="#a33c18" stroke-width="1.5" marker-end="url(#d12l-arrow-orange)"/>
+
+  <!-- merge -->
+  <path d="M 442 111 L 620 111 L 620 176" fill="none" stroke="#3f61e8" stroke-width="1.5"/>
+  <path d="M 596 293 L 620 293 L 620 216" fill="none" stroke="#a33c18" stroke-width="1.5"/>
+  <circle cx="620" cy="196" r="16" fill="#e7f4ef" stroke="#7ba79c" stroke-width="1.4"/>
+  <text x="620" y="201" font-size="16" fill="#1a2b23" text-anchor="middle" font-weight="650">+</text>
+
+  <line x1="636" y1="196" x2="668" y2="196" stroke="#59645d" stroke-width="1.5" marker-end="url(#d12l-arrow)"/>
+  <rect x="672" y="168" width="128" height="56" rx="10" fill="#e7f4ef" stroke="#7ba79c"/>
+  <text x="736" y="190" font-size="12.5" fill="#1a2b23" text-anchor="middle" font-weight="650">h = W′x</text>
+  <text x="736" y="208" font-size="10.5" fill="#59645d" text-anchor="middle">d_out = 4096</text>
+
+  <!-- formula strip -->
+  <rect x="20" y="352" width="780" height="58" rx="10" fill="#fffdf8" stroke="#cfc4b3"/>
+  <text x="36" y="374" font-size="12" fill="#1a2b23" font-weight="650">W′ = W + (α / r) · B A　　可训练参数 = r(d_in + d_out) = 8 × (4096+4096) = 65,536</text>
+  <text x="36" y="394" font-size="11.2" fill="#59645d">占比 65,536 / 16,777,216 ≈ 0.39%。训练开始 B = 0，旁路输出为 0，所以 W′x = Wx。推理时可把 BA 合并进 W，不再走旁路。</text>
+</svg>

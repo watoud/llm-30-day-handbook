@@ -1,0 +1,76 @@
+<svg viewBox="0 0 820 430" role="img" aria-label="MR 风险审查助手流程：webhook 进入按租户隔离的队列，只读拉取 diff 并做权限过滤，检索规范与历史事故，模型输出结构化 JSON，服务端校验后由人工确认发布一条汇总评论。" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <marker id="d29mr-arrow" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#59645d"/>
+    </marker>
+  </defs>
+
+  <text x="20" y="24" font-size="13" fill="#1a2b23" font-weight="650">MR 风险审查：事件进来，证据对齐，评论出门</text>
+  <text x="20" y="44" font-size="11.5" fill="#59645d">第一版只读、异步、一条汇总评论。模型交 JSON，服务端决定发不发。</text>
+
+  <rect x="20" y="62" width="118" height="58" rx="11" fill="#fffdf8" stroke="#cfc4b3"/>
+  <text x="79" y="84" font-size="12" fill="#1a2b23" text-anchor="middle" font-weight="650">MR webhook</text>
+  <text x="79" y="102" font-size="10" fill="#59645d" text-anchor="middle">mr_id / sha / actor</text>
+
+  <line x1="140" y1="91" x2="158" y2="91" stroke="#59645d" stroke-width="1.3" marker-end="url(#d29mr-arrow)"/>
+
+  <rect x="162" y="62" width="128" height="58" rx="11" fill="#fff7ef" stroke="#d6a57d"/>
+  <text x="226" y="84" font-size="12" fill="#1a2b23" text-anchor="middle" font-weight="650">隔离队列</text>
+  <text x="226" y="102" font-size="10" fill="#59645d" text-anchor="middle">按租户 / 仓库；sha 去重</text>
+
+  <line x1="292" y1="91" x2="310" y2="91" stroke="#59645d" stroke-width="1.3" marker-end="url(#d29mr-arrow)"/>
+
+  <rect x="314" y="62" width="148" height="58" rx="11" fill="#f1f4ff" stroke="#aebbea"/>
+  <text x="388" y="84" font-size="12" fill="#1a2b23" text-anchor="middle" font-weight="650">只读拉取</text>
+  <text x="388" y="102" font-size="10" fill="#59645d" text-anchor="middle">diff / 相关文件；先 ACL</text>
+
+  <line x1="464" y1="91" x2="482" y2="91" stroke="#59645d" stroke-width="1.3" marker-end="url(#d29mr-arrow)"/>
+
+  <rect x="486" y="62" width="148" height="58" rx="11" fill="#e7f4ef" stroke="#7ba79c"/>
+  <text x="560" y="84" font-size="12" fill="#1a2b23" text-anchor="middle" font-weight="650">规则 + 检索</text>
+  <text x="560" y="102" font-size="10" fill="#59645d" text-anchor="middle">规范 / 事故；带来源</text>
+
+  <line x1="636" y1="91" x2="654" y2="91" stroke="#59645d" stroke-width="1.3" marker-end="url(#d29mr-arrow)"/>
+
+  <rect x="658" y="62" width="142" height="58" rx="11" fill="#f1f4ff" stroke="#aebbea"/>
+  <text x="729" y="84" font-size="12" fill="#1a2b23" text-anchor="middle" font-weight="650">LLM 结构化输出</text>
+  <text x="729" y="102" font-size="10" fill="#59645d" text-anchor="middle">最多 5 条风险 JSON</text>
+
+  <line x1="729" y1="122" x2="729" y2="148" stroke="#59645d" stroke-width="1.3" marker-end="url(#d29mr-arrow)"/>
+
+  <rect x="486" y="152" width="314" height="58" rx="11" fill="#fff7ef" stroke="#d6a57d"/>
+  <text x="643" y="174" font-size="12" fill="#1a2b23" text-anchor="middle" font-weight="650">服务端校验</text>
+  <text x="643" y="192" font-size="10" fill="#59645d" text-anchor="middle">schema · 证据可解析 · 阈值 · 去重</text>
+
+  <line x1="486" y1="181" x2="448" y2="181" stroke="#59645d" stroke-width="1.3" marker-end="url(#d29mr-arrow)"/>
+
+  <rect x="250" y="152" width="194" height="58" rx="11" fill="#fffdf8" stroke="#cfc4b3"/>
+  <text x="347" y="174" font-size="12" fill="#1a2b23" text-anchor="middle" font-weight="650">人工确认</text>
+  <text x="347" y="192" font-size="10" fill="#59645d" text-anchor="middle">作者或审查者触发发布</text>
+
+  <line x1="250" y1="181" x2="212" y2="181" stroke="#59645d" stroke-width="1.3" marker-end="url(#d29mr-arrow)"/>
+
+  <rect x="20" y="152" width="188" height="58" rx="11" fill="#e7f4ef" stroke="#7ba79c"/>
+  <text x="114" y="174" font-size="12" fill="#1a2b23" text-anchor="middle" font-weight="650">一条汇总评论</text>
+  <text x="114" y="192" font-size="10" fill="#59645d" text-anchor="middle">幂等键 mr+sha+版本</text>
+
+  <rect x="20" y="232" width="780" height="78" rx="11" fill="#fffdf8" stroke="#cfc4b3"/>
+  <text x="36" y="254" font-size="11.5" fill="#1a2b23" font-weight="650">上下文预算（教学示意，token）</text>
+  <text x="36" y="276" font-size="11" fill="#59645d">系统+schema 1,200　·　diff 切块 4,800　·　相关文件 6,000　·　规范与事故 3,000　·　合计输入 15,000　·　输出 900</text>
+  <text x="36" y="296" font-size="11" fill="#59645d">超窗先截断并声明；无显著风险时必须明确说“未发现达阈值的风险”，禁止空话凑数。</text>
+
+  <rect x="20" y="326" width="250" height="82" rx="11" fill="#e7f4ef" stroke="#7ba79c"/>
+  <text x="145" y="350" font-size="12" fill="#1a2b23" text-anchor="middle" font-weight="650">允许</text>
+  <text x="145" y="372" font-size="10.5" fill="#59645d" text-anchor="middle">只读代码与 Wiki</text>
+  <text x="145" y="390" font-size="10.5" fill="#59645d" text-anchor="middle">发一条辅助审查评论</text>
+
+  <rect x="285" y="326" width="250" height="82" rx="11" fill="#fff7ef" stroke="#d6a57d"/>
+  <text x="410" y="350" font-size="12" fill="#1a2b23" text-anchor="middle" font-weight="650">禁止</text>
+  <text x="410" y="372" font-size="10.5" fill="#a33c18" text-anchor="middle">合并、改代码、读无权仓库</text>
+  <text x="410" y="390" font-size="10.5" fill="#a33c18" text-anchor="middle">自动阻断或自动批准</text>
+
+  <rect x="550" y="326" width="250" height="82" rx="11" fill="#f1f4ff" stroke="#aebbea"/>
+  <text x="675" y="350" font-size="12" fill="#1a2b23" text-anchor="middle" font-weight="650">失败时</text>
+  <text x="675" y="372" font-size="10.5" fill="#59645d" text-anchor="middle">降级为静态规则 + 检索列表</text>
+  <text x="675" y="390" font-size="10.5" fill="#59645d" text-anchor="middle">不发模型评论；可回滚版本</text>
+</svg>

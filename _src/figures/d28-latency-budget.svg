@@ -1,0 +1,55 @@
+<svg viewBox="0 0 820 420" role="img" aria-label="一次请求的延迟瀑布：网关 20 毫秒、排队 180 毫秒、检索 150 毫秒、prefill 400 毫秒，合计 TTFT 750 毫秒；随后 decode 2970 毫秒、后处理 50 毫秒，端到端 3770 毫秒。数字为教学示意。" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <marker id="d28lb-arrow" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#59645d"/>
+    </marker>
+  </defs>
+
+  <text x="20" y="24" font-size="13" fill="#1a2b23" font-weight="650">一次请求的延迟瀑布（教学示意）</text>
+  <text x="20" y="44" font-size="11.5" fill="#59645d">输入约 1,500 token，输出 100 token。TTFT 在 prefill 结束时落下；后面几乎全是 decode。</text>
+
+  <text x="20" y="70" font-size="11.2" fill="#3f61e8" font-weight="650">TTFT 段：750 ms（条长按本段比例）</text>
+
+  <text x="20" y="96" font-size="11" fill="#1a2b23">网关</text>
+  <rect x="88" y="84" width="28" height="18" rx="7" fill="#fffdf8" stroke="#cfc4b3"/>
+  <text x="124" y="97" font-size="10.5" fill="#59645d">20 ms</text>
+
+  <text x="20" y="122" font-size="11" fill="#1a2b23">排队</text>
+  <rect x="88" y="110" width="134" height="18" rx="7" fill="#fff7ef" stroke="#d6a57d"/>
+  <text x="230" y="123" font-size="10.5" fill="#a33c18">180 ms</text>
+
+  <text x="20" y="148" font-size="11" fill="#1a2b23">检索</text>
+  <rect x="88" y="136" width="112" height="18" rx="7" fill="#fffdf8" stroke="#cfc4b3"/>
+  <text x="208" y="149" font-size="10.5" fill="#59645d">150 ms</text>
+
+  <text x="20" y="174" font-size="11" fill="#1a2b23">Prefill</text>
+  <rect x="88" y="162" width="298" height="18" rx="7" fill="#f1f4ff" stroke="#aebbea"/>
+  <text x="394" y="175" font-size="10.5" fill="#3f61e8">400 ms</text>
+
+  <rect x="500" y="84" width="300" height="96" rx="11" fill="#e7f4ef" stroke="#7ba79c"/>
+  <text x="650" y="112" font-size="12" fill="#1a2b23" text-anchor="middle" font-weight="650">TTFT = 750 ms</text>
+  <text x="650" y="134" font-size="10.5" fill="#59645d" text-anchor="middle">20 + 180 + 150 + 400</text>
+  <text x="650" y="154" font-size="10.5" fill="#59645d" text-anchor="middle">首 token 在这里出现</text>
+
+  <line x1="20" y1="196" x2="800" y2="196" stroke="#cfc4b3" stroke-width="1"/>
+
+  <text x="20" y="220" font-size="11.2" fill="#a33c18" font-weight="650">端到端：3,770 ms（条长按全程比例，decode 占绝大部分）</text>
+
+  <rect x="20" y="236" width="16" height="28" rx="6" fill="#fffdf8" stroke="#cfc4b3"/>
+  <rect x="36" y="236" width="38" height="28" rx="6" fill="#fff7ef" stroke="#d6a57d"/>
+  <rect x="74" y="236" width="32" height="28" rx="6" fill="#fffdf8" stroke="#cfc4b3"/>
+  <rect x="106" y="236" width="84" height="28" rx="6" fill="#f1f4ff" stroke="#aebbea"/>
+  <rect x="190" y="236" width="590" height="28" rx="6" fill="#fff7ef" stroke="#d6a57d"/>
+  <rect x="780" y="236" width="20" height="28" rx="6" fill="#e7f4ef" stroke="#7ba79c"/>
+
+  <text x="20" y="284" font-size="10.5" fill="#59645d">TTFT 750 ms</text>
+  <text x="400" y="284" font-size="10.5" fill="#a33c18" text-anchor="middle">decode 2,970 ms = 99 × 30 ms</text>
+  <text x="800" y="284" font-size="10.5" fill="#59645d" text-anchor="end">后处理 50 ms</text>
+
+  <rect x="20" y="302" width="780" height="48" rx="11" fill="#fffdf8" stroke="#cfc4b3"/>
+  <text x="36" y="322" font-size="11.2" fill="#1a2b23">读图：用户说“慢”，先分清是 0.75 s 才出第一个字，还是后面 3 s 在打字。</text>
+  <text x="36" y="340" font-size="11.2" fill="#59645d">前者查排队与长 prompt；后者查 TPOT、batch 与 KV 水位。不要只报一个平均耗时。</text>
+
+  <text x="20" y="372" font-size="11.2" fill="#3c4d43">Little 定律：若峰值 10 QPS、平均停留 3.77 s，在途约 37.7 条，每条都占着自己的 KV。</text>
+  <text x="20" y="396" font-size="11.2" fill="#59645d">数字为教学示意。真实瀑布要用同一口径的 p50/p95，并把检索超时与回退单独标出。</text>
+</svg>

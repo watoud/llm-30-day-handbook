@@ -1,0 +1,66 @@
+<svg viewBox="0 0 820 430" role="img" aria-label="ViT 把 224 乘 224 图像切成 16 乘 16 的 patch，共 196 块；每块展平为 768 维后线性投影，再与文本 token 拼接送进 Transformer。数字为教学示意。" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <marker id="d25vp-arrow" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#59645d"/>
+    </marker>
+  </defs>
+
+  <text x="20" y="24" font-size="13" fill="#1a2b23" font-weight="650">图像先切成 patch，再变成能和文字坐在一起的向量</text>
+  <text x="20" y="45" font-size="11.5" fill="#59645d">教学尺寸：224×224、patch 16×16 → 14×14 = 196 个视觉 token。真实模型的边长和投影维可以不同。</text>
+
+  <text x="20" y="70" font-size="11.2" fill="#3f61e8" font-weight="650">1. 切块</text>
+  <rect x="20" y="80" width="148" height="148" rx="11" fill="#fffdf8" stroke="#cfc4b3"/>
+  <g stroke="#aebbea" stroke-width="0.8">
+    <line x1="57" y1="80" x2="57" y2="228"/>
+    <line x1="94" y1="80" x2="94" y2="228"/>
+    <line x1="131" y1="80" x2="131" y2="228"/>
+    <line x1="20" y1="117" x2="168" y2="117"/>
+    <line x1="20" y1="154" x2="168" y2="154"/>
+    <line x1="20" y1="191" x2="168" y2="191"/>
+  </g>
+  <rect x="94" y="117" width="37" height="37" fill="#f1f4ff" stroke="#3f61e8" stroke-width="1.4"/>
+  <text x="94" y="246" font-size="10.5" fill="#59645d" text-anchor="middle">示意 4×4 格，实际 14×14</text>
+  <text x="94" y="262" font-size="10.5" fill="#1a2b23" text-anchor="middle" font-weight="650">224×224 图像</text>
+
+  <line x1="176" y1="154" x2="198" y2="154" stroke="#59645d" stroke-width="1.3" marker-end="url(#d25vp-arrow)"/>
+
+  <text x="210" y="70" font-size="11.2" fill="#3f61e8" font-weight="650">2. 展平</text>
+  <rect x="206" y="80" width="150" height="148" rx="11" fill="#f1f4ff" stroke="#aebbea"/>
+  <text x="281" y="112" font-size="12" fill="#1a2b23" text-anchor="middle" font-weight="650">196 个 patch</text>
+  <text x="281" y="134" font-size="11" fill="#59645d" text-anchor="middle">每块 16×16×3</text>
+  <text x="281" y="154" font-size="11" fill="#59645d" text-anchor="middle">展平 = 768 个数</text>
+  <rect x="226" y="170" width="110" height="36" rx="7" fill="#fffdf8" stroke="#cfc4b3"/>
+  <text x="281" y="192" font-size="11" fill="#1a2b23" text-anchor="middle">形状 196 × 768</text>
+  <text x="281" y="246" font-size="10.5" fill="#59645d" text-anchor="middle">还不是语言模型维度</text>
+
+  <line x1="364" y1="154" x2="386" y2="154" stroke="#59645d" stroke-width="1.3" marker-end="url(#d25vp-arrow)"/>
+
+  <text x="398" y="70" font-size="11.2" fill="#a33c18" font-weight="650">3. 线性投影</text>
+  <rect x="394" y="80" width="168" height="148" rx="11" fill="#fff7ef" stroke="#d6a57d"/>
+  <text x="478" y="112" font-size="12" fill="#1a2b23" text-anchor="middle" font-weight="650">768 → d</text>
+  <text x="478" y="134" font-size="11" fill="#59645d" text-anchor="middle">可学习投影 / 适配器</text>
+  <text x="478" y="154" font-size="11" fill="#59645d" text-anchor="middle">再加位置编码</text>
+  <rect x="414" y="170" width="128" height="36" rx="7" fill="#fffdf8" stroke="#cfc4b3"/>
+  <text x="478" y="192" font-size="11" fill="#1a2b23" text-anchor="middle">形状 196 × d</text>
+  <text x="478" y="246" font-size="10.5" fill="#59645d" text-anchor="middle">与文本隐藏维对齐</text>
+
+  <line x1="570" y1="154" x2="592" y2="154" stroke="#59645d" stroke-width="1.3" marker-end="url(#d25vp-arrow)"/>
+
+  <text x="604" y="70" font-size="11.2" fill="#3c4d43" font-weight="650">4. 拼接</text>
+  <rect x="600" y="80" width="200" height="148" rx="11" fill="#e7f4ef" stroke="#7ba79c"/>
+  <text x="700" y="108" font-size="12" fill="#1a2b23" text-anchor="middle" font-weight="650">一条序列进模型</text>
+  <rect x="616" y="122" width="78" height="28" rx="6" fill="#f1f4ff" stroke="#aebbea"/>
+  <text x="655" y="141" font-size="10.5" fill="#1a2b23" text-anchor="middle">视觉 × 196</text>
+  <rect x="700" y="122" width="84" height="28" rx="6" fill="#fff7ef" stroke="#d6a57d"/>
+  <text x="742" y="141" font-size="10.5" fill="#1a2b23" text-anchor="middle">文本 × T</text>
+  <text x="700" y="172" font-size="11" fill="#59645d" text-anchor="middle">长度 = 196 + T</text>
+  <text x="700" y="192" font-size="11" fill="#59645d" text-anchor="middle">也可先压缩再拼接</text>
+  <text x="700" y="246" font-size="10.5" fill="#59645d" text-anchor="middle">高分辨率会更占座位</text>
+
+  <rect x="20" y="280" width="780" height="128" rx="11" fill="#fffdf8" stroke="#cfc4b3"/>
+  <text x="36" y="304" font-size="12" fill="#1a2b23" font-weight="650">形状账（教学示意）</text>
+  <text x="36" y="328" font-size="11.3" fill="#3c4d43">图像 1×3×224×224  →  切块 196×768  →  投影 196×d  →  与文本拼成 (196+T)×d</text>
+  <text x="36" y="350" font-size="11.3" fill="#3c4d43">448×448 仍用 16 的 patch 时，视觉 token 变成 28×28 = 784，是 196 的 4 倍。</text>
+  <text x="36" y="372" font-size="11.3" fill="#3c4d43">8k 窗口里，一张 784 token 的图约占 9.6%；4 张就是 3136，还没算系统提示和检索段落。</text>
+  <text x="36" y="394" font-size="11.2" fill="#59645d">换视觉塔或改预处理，等于换坐标系：分辨率、归一化、patch 大小和投影版本都要写进接口契约。</text>
+</svg>

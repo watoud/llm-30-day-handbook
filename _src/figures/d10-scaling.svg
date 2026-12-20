@@ -1,0 +1,70 @@
+<svg viewBox="0 0 820 430" role="img" aria-label="对数坐标下三条不同规模模型的损失曲线，以及把各算力预算下最低损失连起来的计算最优包络线。曲线与数字为教学示意。" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <marker id="d10s-arrow" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#59645d"/>
+    </marker>
+  </defs>
+
+  <text x="20" y="24" font-size="13" fill="#1a2b23" font-weight="650">Scaling：对数坐标上的损失曲线与计算最优包络</text>
+  <text x="20" y="44" font-size="11.5" fill="#59645d">同一算力下，过小的模型浪费数据，过大的模型没喂饱；包络线标出每个预算下更划算的规模。曲线为教学示意。</text>
+
+  <!-- axes -->
+  <line x1="78" y1="68" x2="78" y2="318" stroke="#cfc4b3" stroke-width="1.4"/>
+  <line x1="78" y1="318" x2="790" y2="318" stroke="#cfc4b3" stroke-width="1.4"/>
+  <text x="28" y="196" font-size="11" fill="#59645d" transform="rotate(-90 28 196)" text-anchor="middle">验证损失 L（对数）</text>
+  <text x="434" y="342" font-size="11" fill="#59645d" text-anchor="middle">训练算力 C（对数，向右增大）</text>
+
+  <!-- y ticks -->
+  <text x="70" y="92" font-size="10" fill="#59645d" text-anchor="end">高</text>
+  <text x="70" y="200" font-size="10" fill="#59645d" text-anchor="end">中</text>
+  <text x="70" y="308" font-size="10" fill="#59645d" text-anchor="end">低</text>
+  <line x1="74" y1="88" x2="78" y2="88" stroke="#cfc4b3"/>
+  <line x1="74" y1="196" x2="78" y2="196" stroke="#cfc4b3"/>
+  <line x1="74" y1="304" x2="78" y2="304" stroke="#cfc4b3"/>
+
+  <!-- x ticks -->
+  <text x="150" y="334" font-size="10" fill="#59645d" text-anchor="middle">小预算</text>
+  <text x="400" y="334" font-size="10" fill="#59645d" text-anchor="middle">中预算</text>
+  <text x="680" y="334" font-size="10" fill="#59645d" text-anchor="middle">大预算</text>
+
+  <!-- small model curve: drops then flattens early -->
+  <path d="M 100 96 C 160 118, 210 168, 250 198 S 340 228, 430 236 S 620 242, 760 244" fill="none" stroke="#3f61e8" stroke-width="2.2"/>
+  <!-- medium model -->
+  <path d="M 100 108 C 180 128, 240 158, 300 188 S 400 230, 500 248 S 640 262, 760 266" fill="none" stroke="#147d6d" stroke-width="2.2"/>
+  <!-- large model: starts worse at small C, wins later -->
+  <path d="M 100 128 C 190 142, 270 168, 340 198 S 460 242, 560 268 S 680 292, 760 300" fill="none" stroke="#a33c18" stroke-width="2.2"/>
+
+  <!-- compute-optimal envelope -->
+  <path d="M 118 102 C 200 150, 280 198, 360 228 S 520 268, 640 286 S 720 298, 752 302" fill="none" stroke="#1a2b23" stroke-width="1.8" stroke-dasharray="6 4"/>
+
+  <!-- markers on envelope -->
+  <circle cx="168" cy="128" r="4.2" fill="#3f61e8"/>
+  <circle cx="360" cy="228" r="4.2" fill="#147d6d"/>
+  <circle cx="620" cy="282" r="4.2" fill="#a33c18"/>
+
+  <!-- annotations -->
+  <rect x="188" y="78" width="168" height="36" rx="8" fill="#f1f4ff" stroke="#aebbea"/>
+  <text x="272" y="93" font-size="10.5" fill="#1a2b23" text-anchor="middle" font-weight="650">小模型先碰到平台</text>
+  <text x="272" y="107" font-size="10" fill="#59645d" text-anchor="middle">再加算力，收益变小</text>
+
+  <rect x="430" y="148" width="176" height="36" rx="8" fill="#e7f4ef" stroke="#7ba79c"/>
+  <text x="518" y="163" font-size="10.5" fill="#1a2b23" text-anchor="middle" font-weight="650">中等规模接过最优</text>
+  <text x="518" y="177" font-size="10" fill="#59645d" text-anchor="middle">N 与 D 一起放大</text>
+
+  <rect x="560" y="214" width="176" height="36" rx="8" fill="#fff7ef" stroke="#d6a57d"/>
+  <text x="648" y="229" font-size="10.5" fill="#1a2b23" text-anchor="middle" font-weight="650">大模型在大预算才划算</text>
+  <text x="648" y="243" font-size="10" fill="#59645d" text-anchor="middle">没喂饱时反而更差</text>
+
+  <!-- legend -->
+  <line x1="96" y1="368" x2="128" y2="368" stroke="#3f61e8" stroke-width="2.2"/>
+  <text x="134" y="372" font-size="11" fill="#1a2b23">小模型</text>
+  <line x1="196" y1="368" x2="228" y2="368" stroke="#147d6d" stroke-width="2.2"/>
+  <text x="234" y="372" font-size="11" fill="#1a2b23">中模型</text>
+  <line x1="296" y1="368" x2="328" y2="368" stroke="#a33c18" stroke-width="2.2"/>
+  <text x="334" y="372" font-size="11" fill="#1a2b23">大模型</text>
+  <line x1="400" y1="368" x2="432" y2="368" stroke="#1a2b23" stroke-width="1.8" stroke-dasharray="6 4"/>
+  <text x="438" y="372" font-size="11" fill="#1a2b23">计算最优包络</text>
+
+  <text x="20" y="400" font-size="11.2" fill="#59645d">幂律在双对数坐标上近似直线；包络线不是某一条训练曲线，而是“每个 C 选最合适的 N、D”之后的下沿。</text>
+  <text x="20" y="418" font-size="11.2" fill="#59645d">图中高低只表示趋势。真实指数、截距会随数据质量、架构和训练配方移动，不能把示意图读成某个模型的实测分数。</text>
+</svg>

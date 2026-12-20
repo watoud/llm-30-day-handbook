@@ -1,0 +1,54 @@
+<svg viewBox="0 0 820 430" role="img" aria-label="同一份差旅制度用三种方式切块：固定长度可能把条件和数字拆开；按标题能保住完整条款；带重叠能覆盖边界，但块数更多。问题“一线城市住宿标准”在后两种切法下更容易命中完整证据。" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <marker id="d16c-arrow" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#59645d"/>
+    </marker>
+  </defs>
+
+  <text x="20" y="24" font-size="13" fill="#1a2b23" font-weight="650">同一份制度，三种切块，问题命中不同</text>
+  <text x="20" y="45" font-size="11.5" fill="#59645d">问题：“一线城市住宿标准是多少？”切块决定检索的最小单位，也决定证据是否还带着条件。</text>
+
+  <text x="20" y="69" font-size="11.2" fill="#3f61e8" font-weight="650">原文（教学示意，不是真实制度）</text>
+  <rect x="20" y="78" width="120" height="36" rx="8" fill="#fffdf8" stroke="#cfc4b3"/>
+  <text x="80" y="100" font-size="11" fill="#1a2b23" text-anchor="middle" font-weight="650">§ 住宿标准</text>
+  <rect x="148" y="78" width="200" height="36" rx="8" fill="#f1f4ff" stroke="#aebbea"/>
+  <text x="248" y="100" font-size="11" fill="#1a2b23" text-anchor="middle">一线城市每晚 ≤ 800 元</text>
+  <rect x="356" y="78" width="180" height="36" rx="8" fill="#fffdf8" stroke="#cfc4b3"/>
+  <text x="446" y="100" font-size="11" fill="#1a2b23" text-anchor="middle">二线城市每晚 ≤ 600 元</text>
+  <rect x="544" y="78" width="256" height="36" rx="8" fill="#fff7ef" stroke="#d6a57d"/>
+  <text x="672" y="100" font-size="11" fill="#1a2b23" text-anchor="middle">超标须部门负责人审批</text>
+
+  <text x="20" y="138" font-size="11.2" fill="#a33c18" font-weight="650">① 固定长度硬切：句子和条件可能被拦腰截断</text>
+  <rect x="20" y="148" width="150" height="32" rx="7" fill="#fff7ef" stroke="#d6a57d"/>
+  <text x="95" y="168" font-size="10.5" fill="#1a2b23" text-anchor="middle">§住宿 一线城市每</text>
+  <rect x="178" y="148" width="150" height="32" rx="7" fill="#fff7ef" stroke="#d6a57d"/>
+  <text x="253" y="168" font-size="10.5" fill="#1a2b23" text-anchor="middle">晚≤800 二线城市</text>
+  <rect x="336" y="148" width="150" height="32" rx="7" fill="#fffdf8" stroke="#cfc4b3"/>
+  <text x="411" y="168" font-size="10.5" fill="#1a2b23" text-anchor="middle">≤600 超标须部门</text>
+  <rect x="494" y="148" width="120" height="32" rx="7" fill="#fffdf8" stroke="#cfc4b3"/>
+  <text x="554" y="168" font-size="10.5" fill="#1a2b23" text-anchor="middle">负责人审批</text>
+  <rect x="630" y="148" width="170" height="32" rx="7" fill="#fff7ef" stroke="#d6a57d"/>
+  <text x="715" y="168" font-size="11" fill="#a33c18" text-anchor="middle" font-weight="650">易漏：数字与城市拆开</text>
+
+  <text x="20" y="206" font-size="11.2" fill="#3f61e8" font-weight="650">② 按标题 / 段落：一块就是一条可独立理解的条款</text>
+  <rect x="20" y="216" width="560" height="32" rx="7" fill="#e7f4ef" stroke="#7ba79c"/>
+  <text x="300" y="236" font-size="11" fill="#1a2b23" text-anchor="middle">§住宿标准　一线 ≤800　二线 ≤600　超标须审批</text>
+  <rect x="596" y="216" width="204" height="32" rx="7" fill="#e7f4ef" stroke="#7ba79c"/>
+  <text x="698" y="236" font-size="11" fill="#1a2b23" text-anchor="middle" font-weight="650">命中完整证据</text>
+
+  <text x="20" y="274" font-size="11.2" fill="#3c4d43" font-weight="650">③ 重叠切块：相邻块共享边界，召回更稳，索引更大</text>
+  <rect x="20" y="284" width="188" height="32" rx="7" fill="#f1f4ff" stroke="#aebbea"/>
+  <text x="114" y="304" font-size="10.5" fill="#1a2b23" text-anchor="middle">§住宿　一线 ≤800</text>
+  <rect x="216" y="284" width="200" height="32" rx="7" fill="#f1f4ff" stroke="#aebbea"/>
+  <text x="316" y="304" font-size="10.5" fill="#1a2b23" text-anchor="middle">一线 ≤800　二线 ≤600</text>
+  <rect x="424" y="284" width="188" height="32" rx="7" fill="#f1f4ff" stroke="#aebbea"/>
+  <text x="518" y="304" font-size="10.5" fill="#1a2b23" text-anchor="middle">二线 ≤600　超标审批</text>
+  <rect x="620" y="284" width="180" height="32" rx="7" fill="#e7f4ef" stroke="#7ba79c"/>
+  <text x="710" y="304" font-size="11" fill="#1a2b23" text-anchor="middle" font-weight="650">边界问题也能命中</text>
+  <text x="216" y="328" font-size="10" fill="#3f61e8">↑ 第二块故意重复“一线 ≤800”，用来接住被切断的边界句</text>
+
+  <rect x="20" y="340" width="780" height="74" rx="11" fill="#fffdf8" stroke="#cfc4b3"/>
+  <text x="36" y="360" font-size="11.5" fill="#1a2b23" font-weight="650">切块是证据单元，不是字符串切割</text>
+  <text x="36" y="380" font-size="11.2" fill="#3c4d43">每块都要带：制度名、版本、生效日期、章节路径、来源、权限。标题丢掉后，模型即使看到 800，也不知道这是哪一年、哪份文件。</text>
+  <text x="36" y="400" font-size="11.2" fill="#59645d">块太小会丢条件；块太大会混进噪声并挤占上下文。重叠提高召回，也增加块数、存储和重复证据。用检索评估一起调，不要拍脑袋定 500 token。</text>
+</svg>
