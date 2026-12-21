@@ -475,6 +475,7 @@ const script = `(function(){'use strict';
 const COURSE_DAYS = ${JSON.stringify(days).replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029')};
 ${referenceText}
 ${widgetsText}
+${read('sync.js')}
 ${read('app.js')}
 })();\n`;
 if (script.includes('</script')) {

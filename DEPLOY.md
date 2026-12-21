@@ -1,6 +1,8 @@
 # 部署自己的副本
 
-本手册的构建产物是一个单文件、无后端依赖的静态 HTML。你可以把它放到自己的电脑、服务器或任何静态托管上。
+本手册的构建产物是一个单文件静态 HTML。你可以把它放到自己的电脑、服务器或任何静态托管上。纯静态托管只能使用本地模式：进度和笔记留在当前浏览器，不能承诺跨设备同步。
+
+如果要启用“登录后同步学习笔记”，还需要额外部署 `server/` 中的 API、持久化 SQLite，以及可用的邮箱发信。详见 [server/README.md](<server/README.md>)。GitHub Pages 这类纯静态托管无法提供该 API。
 
 > **边界说明：** 本仓库不包含维护者发布 `https://watoud.cn/` 所用的 `deploy.sh`、Nginx 配置、服务器信息和 SSH 私钥；这些只存在于维护者的本地环境。其他人无法通过本仓库更新 `watoud.cn`。下面的步骤只用于**把这份手册部署到你自己的站点**。
 >
@@ -24,7 +26,7 @@ node _src/build.mjs --quiet
    cp 'AI大模型30天理论学习手册.html' index.html
    ```
 
-2. 只把你自己的 `index.html` 上传到静态站点的站点目录。服务器不需要安装 Node，也不需要上传 `_src/`。
+2. 只把你自己的 `index.html` 上传到静态站点的站点目录。如果只做静态托管，服务器不需要安装 Node，也不需要上传 `_src/`。若要启用云同步，再按 `server/README.md` 部署 API，并让站点把 `/api/` 反向代理到该服务。
 3. 如果使用 Nginx，一个最小配置示例是：
 
    ```nginx
@@ -33,6 +35,14 @@ node _src/build.mjs --quiet
        server_name handbook.example.com;
        root /var/www/handbook;
        index index.html;
+
+       # 仅静态托管时可省略下面这段。启用云同步时，把 /api/ 转到本机 API。
+       # location /api/ {
+       #     proxy_pass http://127.0.0.1:8787;
+       #     proxy_set_header Host $host;
+       #     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+       #     proxy_set_header X-Forwarded-Proto $scheme;
+       # }
    }
    ```
 

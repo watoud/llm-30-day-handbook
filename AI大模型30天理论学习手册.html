@@ -176,6 +176,9 @@ button { color: inherit; }
 .side-action.quiet:hover { color: #ffb69e; border-color: rgba(255,107,61,.5); }
 .side-foot-note { margin-top: 10px; font-size: 10px; line-height: 1.55; color: rgba(245,241,229,.42); }
 .storage-warning { margin: 0 0 9px; padding: 8px 10px; border: 1px solid rgba(255,107,61,.5); border-radius: 8px; font-size: 10.5px; line-height: 1.5; color: #ffc4b2; background: rgba(255,107,61,.11); }
+.account-box { margin: 0 0 9px; }
+.account-box .side-action { width: 100%; }
+.account-status { margin: 6px 0 0; font-size: 10px; line-height: 1.5; color: rgba(245,241,229,.5); word-break: break-all; }
 
 .scrim { display: none; }
 
@@ -541,6 +544,8 @@ button { color: inherit; }
 .notes-area:focus { border-color: var(--pc); background: #fffdf7; }
 .note-status { display: flex; align-items: center; gap: 5px; margin-top: 8px; color: var(--muted); font-size: 10px; line-height: 1.5; }
 .note-status::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: #80a140; flex: none; }
+.note-conflict-actions { margin-top: 6px; }
+.note-conflict-actions .text-btn { font-size: 11px; }
 
 /* ---------- Interactive labs ---------- */
 .widget { margin: 20px 0; padding: 17px 17px 15px; border: 1px solid #cfc4b3; border-radius: 16px; background: #f8f2e6; }
@@ -694,6 +699,27 @@ button { color: inherit; }
 .search-suggest button { padding: 6px 11px; border: 1px solid var(--line); border-radius: 999px; background: transparent; cursor: pointer; color: var(--ink-soft); font-size: 12px; }
 .search-suggest button:hover { background: var(--paper); border-color: var(--ink); }
 
+/* ---------- Account / conflict dialogs ---------- */
+.account-dialog { position: fixed; top: 8vh; left: 0; right: 0; width: min(640px, calc(100vw - 26px)); max-height: 82vh; margin: 0 auto; padding: 0; border: 1px solid rgba(25,37,31,.2); border-radius: 21px; background: var(--card); color: var(--ink); box-shadow: 0 32px 90px rgba(4,15,10,.36); overflow: hidden; }
+.account-dialog::backdrop { background: rgba(6,16,11,.56); backdrop-filter: blur(4px); }
+.dialog-shell { display: flex; flex-direction: column; max-height: 82vh; }
+.dialog-body { overflow-y: auto; padding: 8px 19px 19px; }
+.dialog-body p { margin: 0 0 12px; color: var(--ink-soft); font-size: 13.5px; line-height: 1.75; }
+.dialog-body label { display: block; margin: 8px 0 6px; font-size: 12px; color: var(--muted); }
+.dialog-body input[type="email"] { width: 100%; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 10px; background: #f8f3e8; color: var(--ink); }
+.dialog-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.dialog-status { min-height: 1.4em; color: var(--muted); font-size: 12px; }
+.conflict-list { display: grid; gap: 12px; }
+.conflict-item { padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: rgba(251,248,241,.7); }
+.conflict-item h3 { margin: 0 0 8px; font-size: 14px; }
+.conflict-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.conflict-cols pre { margin: 0; max-height: 180px; overflow: auto; padding: 10px; border-radius: 10px; background: #f4efe5; white-space: pre-wrap; word-break: break-word; font-family: var(--sans); font-size: 12px; line-height: 1.65; }
+.reset-cloud { display: flex; align-items: flex-start; gap: 8px; margin: 8px 0 4px; font-size: 13px; color: var(--ink-soft); }
+.reset-cloud input { margin-top: 3px; }
+@media (max-width: 640px) {
+  .conflict-cols { grid-template-columns: 1fr; }
+}
+
 /* ---------- Toast ---------- */
 .toast { position: fixed; left: 50%; bottom: 26px; z-index: 250; max-width: calc(100vw - 28px); padding: 10px 16px; border: 1px solid rgba(214,245,106,.22); border-radius: 999px; background: var(--forest); color: #f7f1e4; box-shadow: 0 16px 40px -14px rgba(0,0,0,.45); font-size: 12px; line-height: 1.5; text-align: center; opacity: 0; pointer-events: none; transform: translate(-50%, 12px); transition: opacity .2s ease, transform .2s ease; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
@@ -825,7 +851,7 @@ button { color: inherit; }
   @page { margin: 16mm 14mm; }
   html { font-size: 10.5pt; }
   body { background: #fff !important; color: #111 !important; }
-  body::before, .sidebar, .topbar, .site-footer, .scrim, .toast, .day-rail, .day-nav, .back-top, .search-dialog { display: none !important; }
+  body::before, .sidebar, .topbar, .site-footer, .scrim, .toast, .day-rail, .day-nav, .back-top, .search-dialog, .account-dialog { display: none !important; }
   .app { display: block; }
   .main-wrap { display: block; }
   .main { padding: 0 !important; max-width: none !important; }
@@ -868,11 +894,15 @@ button { color: inherit; }
       <div class="sidebar-content" id="sidebar-content"></div>
       <div class="sidebar-foot">
         <div class="storage-warning" id="storage-warning" hidden>此浏览器禁用了本地存储；进度与笔记在关闭页面后会丢失。</div>
+        <div class="account-box">
+          <button class="side-action" id="account-btn" type="button">登录 / 同步笔记</button>
+          <p class="account-status" id="account-status">未登录 · 笔记仅保存在本机</p>
+        </div>
         <div class="side-actions">
           <button class="side-action" id="export-btn" type="button">导出学习记录</button>
           <button class="side-action quiet" id="reset-btn" type="button">重置</button>
         </div>
-        <p class="side-foot-note">进度、自测与笔记保存在当前浏览器；不上传，不联网也可学。</p>
+        <p class="side-foot-note">未登录时，进度、自测与笔记只保存在当前浏览器。登录后可把笔记同步到账号；不联网也可继续学习。</p>
       </div>
     </aside>
     <button class="scrim" id="scrim" type="button" tabindex="-1" aria-hidden="true" aria-label="关闭课程目录"></button>
@@ -900,7 +930,7 @@ button { color: inherit; }
 
       <footer class="site-footer">
         <span>LLM 30 · 写给资深 Java 工程师的 AI 大模型理论学习手册</span>
-        <span>核心讲义与交互已内嵌 · 单文件 · 可离线 · 记录仅存本机</span>
+        <span>核心讲义与交互已内嵌 · 单文件 · 可离线 · 未登录时记录仅存本机</span>
       </footer>
     </div>
   </div>
@@ -916,6 +946,45 @@ button { color: inherit; }
       <p class="search-hint" id="search-hint">搜索 30 天讲义与术语；按 Enter 打开第一条结果。</p>
       <div class="search-results" id="search-results"></div>
       <div class="search-suggest" id="search-suggest" aria-label="热门搜索"></div>
+    </div>
+  </dialog>
+
+  <dialog class="account-dialog" id="account-dialog" aria-labelledby="account-title">
+    <div class="dialog-shell">
+      <div class="search-top"><p class="eyebrow" id="account-title">ACCOUNT / 登录与同步</p><button class="search-close" id="account-close" type="button" aria-label="关闭账号面板">×</button></div>
+      <div class="dialog-body" id="account-dialog-body"></div>
+    </div>
+  </dialog>
+
+  <dialog class="account-dialog" id="merge-dialog" aria-labelledby="merge-title">
+    <div class="dialog-shell">
+      <div class="search-top"><p class="eyebrow" id="merge-title">IMPORT / 导入本机笔记</p><button class="search-close" id="merge-close" type="button" aria-label="关闭导入对话框">×</button></div>
+      <div class="dialog-body" id="merge-dialog-body"></div>
+    </div>
+  </dialog>
+
+  <dialog class="account-dialog" id="conflict-dialog" aria-labelledby="conflict-title">
+    <div class="dialog-shell">
+      <div class="search-top"><p class="eyebrow" id="conflict-title">CONFLICT / 同步冲突</p><button class="search-close" id="conflict-close" type="button" aria-label="关闭冲突对话框">×</button></div>
+      <div class="dialog-body" id="conflict-dialog-body"></div>
+    </div>
+  </dialog>
+
+  <dialog class="account-dialog" id="reset-dialog" aria-labelledby="reset-title">
+    <div class="dialog-shell">
+      <div class="search-top"><p class="eyebrow" id="reset-title">RESET / 清空记录</p><button class="search-close" id="reset-cancel" type="button" aria-label="取消清空">×</button></div>
+      <div class="dialog-body">
+        <p>这会清空当前浏览器里的完成状态、自测、任务勾选和当前看到的笔记。页面教材本身不受影响。</p>
+        <p>默认不会删除账号里的云端笔记。</p>
+        <label class="reset-cloud" id="reset-cloud-wrap" hidden>
+          <input type="checkbox" id="reset-cloud-notes">
+          <span>同时清空账号里的云端笔记（需要再次确认）</span>
+        </label>
+        <div class="dialog-actions">
+          <button type="button" class="btn btn-ghost" id="reset-cancel-btn">取消</button>
+          <button type="button" class="btn btn-primary" id="reset-confirm">确认清空本机记录</button>
+        </div>
+      </div>
     </div>
   </dialog>
 
@@ -1799,6 +1868,778 @@ function initCosineWidget(root) {
   update();
 }
 
+/* Cloud notes sync. Kept as plain functions so build.mjs can inline this file. */
+const LAST_USER_KEY = 'llm30.lastUser.v1';
+const NOTES_USER_PREFIX = 'llm30.notes.user.';
+const SYNC_USER_PREFIX = 'llm30.sync.user.';
+const MERGE_USER_PREFIX = 'llm30.merge.user.';
+const SYNC_DEBOUNCE_MS = 800;
+const FETCH_TIMEOUT_MS = 8000;
+
+const cloud = {
+  apiState: 'unknown',
+  user: null,
+  lastUser: null,
+  syncingDays: {},
+  debounceTimers: {},
+  retryTimer: 0,
+  started: false
+};
+
+function notesUserKey(userId) { return `${NOTES_USER_PREFIX}${userId}.v1`; }
+function syncUserKey(userId) { return `${SYNC_USER_PREFIX}${userId}.v1`; }
+function mergeUserKey(userId) { return `${MERGE_USER_PREFIX}${userId}.v1`; }
+
+function canUseCloudApi() {
+  return window.location.protocol === 'http:' || window.location.protocol === 'https:';
+}
+
+function readJsonStorage(key, fallback) {
+  if (!storageOK) return fallback;
+  try {
+    const raw = window.localStorage.getItem(key);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : fallback;
+  } catch (_) {
+    return fallback;
+  }
+}
+
+function writeJsonStorage(key, value) {
+  if (!storageOK) return false;
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value));
+    return true;
+  } catch (_) {
+    storageOK = false;
+    updateStorageWarning();
+    return false;
+  }
+}
+
+function loadLastUser() {
+  const parsed = readJsonStorage(LAST_USER_KEY, null);
+  if (!parsed || !parsed.id) return null;
+  return { id: parsed.id, email: parsed.email || '' };
+}
+
+function saveLastUser(user) {
+  if (!user) {
+    try { window.localStorage.removeItem(LAST_USER_KEY); } catch (_) {}
+    return;
+  }
+  writeJsonStorage(LAST_USER_KEY, { id: user.id, email: user.email || '' });
+}
+
+function blankSyncMeta() {
+  return { days: {} };
+}
+
+function loadAccountNotes(userId) {
+  const parsed = readJsonStorage(notesUserKey(userId), { notes: {} });
+  return parsed.notes && typeof parsed.notes === 'object' && !Array.isArray(parsed.notes) ? parsed.notes : {};
+}
+
+function saveAccountNotes(userId, notes) {
+  writeJsonStorage(notesUserKey(userId), { notes: notes || {} });
+}
+
+function loadSyncMeta(userId) {
+  const parsed = readJsonStorage(syncUserKey(userId), blankSyncMeta());
+  if (!parsed.days || typeof parsed.days !== 'object') parsed.days = {};
+  return parsed;
+}
+
+function saveSyncMeta(userId, meta) {
+  writeJsonStorage(syncUserKey(userId), meta || blankSyncMeta());
+}
+
+function loadAnonNotesFromDisk() {
+  const parsed = readJsonStorage(STORAGE_KEY, blankState());
+  return parsed.notes && typeof parsed.notes === 'object' && !Array.isArray(parsed.notes) ? parsed.notes : {};
+}
+
+function persistAnonNotes(notes) {
+  const disk = readJsonStorage(STORAGE_KEY, blankState());
+  disk.completed = state.completed;
+  disk.answers = state.answers;
+  disk.checks = state.checks;
+  disk.notes = notes || {};
+  writeJsonStorage(STORAGE_KEY, disk);
+}
+
+function currentAccountId() {
+  return cloud.user ? cloud.user.id : (cloud.lastUser && cloud.apiState !== 'ready' ? cloud.lastUser.id : null);
+}
+
+function isLoggedIn() {
+  return Boolean(cloud.user);
+}
+
+function dayMeta(userId, dayId) {
+  const meta = loadSyncMeta(userId);
+  const key = String(dayId);
+  if (!meta.days[key]) meta.days[key] = { revision: 0, pending: false, conflict: false };
+  return { meta, key, day: meta.days[key] };
+}
+
+async function cloudFetch(path, options = {}) {
+  if (!canUseCloudApi()) {
+    const err = new Error('unavailable');
+    err.code = 'unavailable';
+    throw err;
+  }
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+  try {
+    const res = await fetch(path, {
+      credentials: 'same-origin',
+      cache: 'no-store',
+      ...options,
+      headers: {
+        ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+        ...(options.headers || {})
+      },
+      signal: controller.signal
+    });
+    const text = await res.text();
+    let json = null;
+    if (text) {
+      try { json = JSON.parse(text); } catch (_) {
+        const err = new Error('bad_json');
+        err.code = 'bad_json';
+        err.status = res.status;
+        throw err;
+      }
+    }
+    return { res, json, status: res.status };
+  } catch (err) {
+    if (err && err.code) throw err;
+    const wrapped = new Error('network');
+    wrapped.code = err && err.name === 'AbortError' ? 'timeout' : 'network';
+    throw wrapped;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function setVisibleNotes(notes) {
+  state.notes = notes && typeof notes === 'object' ? notes : {};
+}
+
+function refreshNoteUi() {
+  updateAccountChrome();
+  updateSideFootNote();
+  if (currentRoute.name === 'day') {
+    const area = document.getElementById('day-notes');
+    if (area && document.activeElement !== area) {
+      const next = typeof state.notes[currentRoute.dayId] === 'string' ? state.notes[currentRoute.dayId] : '';
+      if (area.value !== next) area.value = next;
+    }
+    setNoteStatus(currentNoteStatusMessage());
+    renderConflictActions();
+  }
+}
+
+function currentNoteStatusMessage() {
+  if (!storageOK) {
+    if (isLoggedIn() && cloud.apiState === 'ready') return '本地存储不可用；已登录，云同步仍会尝试保存到账号';
+    return '本地存储不可用，关闭页面后会丢失；云同步当前不可用';
+  }
+  if (!isLoggedIn()) return '仅保存在本机；登录后可跨设备同步';
+  if (cloud.apiState !== 'ready') return '已保存到本机；云同步在此环境不可用';
+  const dayId = currentRoute.name === 'day' ? currentRoute.dayId : null;
+  if (!dayId || !cloud.user) return '已登录，笔记会同步到账号';
+  const info = dayMeta(cloud.user.id, dayId).day;
+  if (info.conflict) return '有同步冲突；请选择保留本机或云端版本';
+  if (cloud.syncingDays[dayId]) return '正在同步…';
+  if (info.pending) return '已保存到本机；联网后重试';
+  if (info.revision > 0 || (typeof state.notes[dayId] === 'string' && state.notes[dayId] === '' && info.revision > 0)) {
+    return '已同步到账号';
+  }
+  if (typeof state.notes[dayId] === 'string' && state.notes[dayId]) return '已保存到本机；等待同步';
+  return '已登录，笔记会同步到账号';
+}
+
+function updateSideFootNote() {
+  const note = document.querySelector('.side-foot-note');
+  if (!note) return;
+  if (isLoggedIn()) {
+    note.textContent = '进度与自测仍保存在本机。登录后，学习笔记会同步到你的账号；完成状态、自测答案和任务勾选不会跨设备同步。';
+  } else {
+    note.textContent = '未登录时，进度、自测与笔记只保存在当前浏览器。登录后可把笔记同步到账号；不联网也可继续学习。';
+  }
+}
+
+function updateAccountChrome() {
+  const btn = document.getElementById('account-btn');
+  const status = document.getElementById('account-status');
+  if (btn) btn.textContent = isLoggedIn() ? '账号 / 同步笔记' : '登录 / 同步笔记';
+  if (!status) return;
+  if (!canUseCloudApi() || cloud.apiState === 'unavailable') {
+    status.textContent = isLoggedIn()
+      ? `${cloud.user.email} · 云同步在此环境不可用`
+      : '云同步在此环境不可用';
+    return;
+  }
+  if (isLoggedIn()) {
+    status.textContent = `${cloud.user.email} · 笔记可同步到账号`;
+  } else {
+    status.textContent = '未登录 · 笔记仅保存在本机';
+  }
+}
+
+function renderConflictActions() {
+  const holder = document.getElementById('note-conflict-actions');
+  if (!holder) return;
+  if (!isLoggedIn() || currentRoute.name !== 'day') {
+    holder.hidden = true;
+    holder.innerHTML = '';
+    return;
+  }
+  const info = dayMeta(cloud.user.id, currentRoute.dayId).day;
+  if (!info.conflict) {
+    holder.hidden = true;
+    holder.innerHTML = '';
+    return;
+  }
+  holder.hidden = false;
+  holder.innerHTML = `<button type="button" class="text-btn" data-open-conflict="${currentRoute.dayId}">查看并处理冲突</button>`;
+}
+
+function scheduleDaySync(dayId) {
+  if (!isLoggedIn() || cloud.apiState !== 'ready') return;
+  clearTimeout(cloud.debounceTimers[dayId]);
+  cloud.debounceTimers[dayId] = setTimeout(() => {
+    cloud.debounceTimers[dayId] = 0;
+    syncDay(dayId);
+  }, SYNC_DEBOUNCE_MS);
+}
+
+function markLocalNoteChanged(dayId, text) {
+  if (!isLoggedIn() || !cloud.user) return;
+  const notes = loadAccountNotes(cloud.user.id);
+  notes[dayId] = text;
+  saveAccountNotes(cloud.user.id, notes);
+  const packed = dayMeta(cloud.user.id, dayId);
+  if (packed.day.conflict) {
+    packed.day.pending = true;
+    saveSyncMeta(cloud.user.id, packed.meta);
+    setNoteStatus(currentNoteStatusMessage());
+    return;
+  }
+  packed.day.pending = true;
+  saveSyncMeta(cloud.user.id, packed.meta);
+  setNoteStatus('已保存到本机；等待同步');
+  scheduleDaySync(dayId);
+}
+
+async function syncDay(dayId, { forceBaseRevision } = {}) {
+  if (!isLoggedIn() || !cloud.user || cloud.apiState !== 'ready') return;
+  const packed = dayMeta(cloud.user.id, dayId);
+  if (packed.day.conflict && forceBaseRevision == null) return;
+  const notes = loadAccountNotes(cloud.user.id);
+  const text = typeof notes[dayId] === 'string' ? notes[dayId] : (typeof state.notes[dayId] === 'string' ? state.notes[dayId] : '');
+  const baseRevision = forceBaseRevision != null ? forceBaseRevision : (packed.day.revision || 0);
+  cloud.syncingDays[dayId] = true;
+  if (currentRoute.name === 'day' && currentRoute.dayId === dayId) setNoteStatus('正在同步…');
+  try {
+    const { status, json } = await cloudFetch(`/api/notes/${dayId}`, {
+      method: 'PUT',
+      body: JSON.stringify({ text, baseRevision })
+    });
+    if (status === 401) {
+      await handleSessionLost();
+      return;
+    }
+    if (status === 409) {
+      const current = json && json.current;
+      if (current && current.text === text) {
+        packed.day.revision = current.revision;
+        packed.day.pending = false;
+        packed.day.conflict = false;
+        delete packed.day.remoteText;
+        delete packed.day.remoteRevision;
+        saveSyncMeta(cloud.user.id, packed.meta);
+      } else {
+        packed.day.conflict = true;
+        packed.day.pending = true;
+        packed.day.remoteText = current ? current.text : '';
+        packed.day.remoteRevision = current ? current.revision : 0;
+        saveSyncMeta(cloud.user.id, packed.meta);
+        openConflictDialog(dayId);
+      }
+      return;
+    }
+    if (status !== 200 || !json || !json.note) {
+      packed.day.pending = true;
+      saveSyncMeta(cloud.user.id, packed.meta);
+      return;
+    }
+    packed.day.revision = json.note.revision;
+    packed.day.pending = false;
+    packed.day.conflict = false;
+    delete packed.day.remoteText;
+    delete packed.day.remoteRevision;
+    saveSyncMeta(cloud.user.id, packed.meta);
+    notes[dayId] = json.note.text;
+    saveAccountNotes(cloud.user.id, notes);
+  } catch (_) {
+    packed.day.pending = true;
+    saveSyncMeta(cloud.user.id, packed.meta);
+  } finally {
+    delete cloud.syncingDays[dayId];
+    if (currentRoute.name === 'day' && currentRoute.dayId === dayId) {
+      setNoteStatus(currentNoteStatusMessage());
+      renderConflictActions();
+    }
+  }
+}
+
+async function pullRemoteNotes() {
+  if (!isLoggedIn() || !cloud.user) return;
+  try {
+    const { status, json } = await cloudFetch('/api/notes');
+    if (status === 401) {
+      await handleSessionLost();
+      return;
+    }
+    if (status !== 200 || !json || !Array.isArray(json.notes)) return;
+    const notes = loadAccountNotes(cloud.user.id);
+    const meta = loadSyncMeta(cloud.user.id);
+    const remoteByDay = {};
+    json.notes.forEach(note => { remoteByDay[note.dayId] = note; });
+    const ids = new Set([
+      ...Object.keys(notes),
+      ...json.notes.map(note => String(note.dayId)),
+      ...Object.keys(meta.days)
+    ]);
+    ids.forEach(id => {
+      const remote = remoteByDay[id];
+      const localText = typeof notes[id] === 'string' ? notes[id] : '';
+      if (!meta.days[id]) meta.days[id] = { revision: 0, pending: false, conflict: false };
+      const info = meta.days[id];
+      if (info.conflict) return;
+      if (!remote) {
+        if (info.pending || (localText && info.revision === 0)) info.pending = Boolean(localText) || info.pending;
+        return;
+      }
+      if (info.pending) {
+        if (localText === remote.text) {
+          info.revision = remote.revision;
+          info.pending = false;
+        } else if ((info.revision || 0) !== remote.revision) {
+          info.conflict = true;
+          info.remoteText = remote.text;
+          info.remoteRevision = remote.revision;
+        }
+        return;
+      }
+      notes[id] = remote.text;
+      info.revision = remote.revision;
+      info.pending = false;
+    });
+    saveAccountNotes(cloud.user.id, notes);
+    saveSyncMeta(cloud.user.id, meta);
+    setVisibleNotes(notes);
+    refreshNoteUi();
+    Object.keys(meta.days).forEach(id => {
+      if (meta.days[id].pending && !meta.days[id].conflict) scheduleDaySync(Number(id));
+    });
+  } catch (_) {
+    cloud.apiState = cloud.apiState === 'ready' ? 'ready' : 'unavailable';
+  }
+}
+
+async function retryPendingSync() {
+  if (!isLoggedIn() || !cloud.user || cloud.apiState !== 'ready') return;
+  await pullRemoteNotes();
+  const meta = loadSyncMeta(cloud.user.id);
+  Object.keys(meta.days).forEach(id => {
+    if (meta.days[id].pending && !meta.days[id].conflict) syncDay(Number(id));
+  });
+}
+
+function switchToAnonymousView() {
+  cloud.user = null;
+  setVisibleNotes(loadAnonNotesFromDisk());
+  saveLastUser(null);
+  refreshNoteUi();
+}
+
+async function handleSessionLost() {
+  if (cloud.user) saveAccountNotes(cloud.user.id, state.notes);
+  switchToAnonymousView();
+  handleRoute(false);
+}
+
+function applyLoggedInUser(user) {
+  const previousAnon = loadAnonNotesFromDisk();
+  persistAnonNotes(previousAnon);
+  cloud.user = user;
+  cloud.lastUser = user;
+  saveLastUser(user);
+  setVisibleNotes(loadAccountNotes(user.id));
+  refreshNoteUi();
+}
+
+function collectMergeItems(userId) {
+  const anon = loadAnonNotesFromDisk();
+  const account = loadAccountNotes(userId);
+  const items = [];
+  DAYS.forEach(day => {
+    const localText = typeof anon[day.id] === 'string' ? anon[day.id] : '';
+    const accountText = typeof account[day.id] === 'string' ? account[day.id] : '';
+    if (!localText.trim()) return;
+    if (localText === accountText) return;
+    items.push({
+      dayId: day.id,
+      localText,
+      accountText,
+      conflict: Boolean(accountText)
+    });
+  });
+  return items;
+}
+
+function maybeOfferImport() {
+  if (!cloud.user) return;
+  const flag = readJsonStorage(mergeUserKey(cloud.user.id), { done: false });
+  if (flag.done) return;
+  const items = collectMergeItems(cloud.user.id);
+  if (!items.length) {
+    writeJsonStorage(mergeUserKey(cloud.user.id), { done: true });
+    return;
+  }
+  openMergeDialog(items);
+}
+
+function openAccountDialog() {
+  const dialog = document.getElementById('account-dialog');
+  if (!dialog) return;
+  renderAccountDialog();
+  if (!dialog.open) dialog.showModal();
+  const email = document.getElementById('account-email');
+  requestAnimationFrame(() => { try { (isLoggedIn() ? document.getElementById('account-close') : email).focus(); } catch (_) {} });
+}
+
+function closeAccountDialog() {
+  const dialog = document.getElementById('account-dialog');
+  if (dialog && dialog.open) dialog.close();
+}
+
+function renderAccountDialog() {
+  const body = document.getElementById('account-dialog-body');
+  if (!body) return;
+  if (!canUseCloudApi() || cloud.apiState === 'unavailable') {
+    body.innerHTML = `<p>云同步在此环境不可用。你仍可以继续阅读，并把笔记保存在当前浏览器。</p>`;
+    return;
+  }
+  if (isLoggedIn()) {
+    body.innerHTML = `
+      <p>当前账号：<strong>${esc(cloud.user.email)}</strong></p>
+      <p>登录后，学习笔记会保存在服务器上，便于在其他设备继续查看。完成状态、自测答案和任务勾选仍只保存在本机。</p>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-ghost" id="account-logout">退出登录</button>
+      </div>`;
+    const logout = document.getElementById('account-logout');
+    if (logout) logout.addEventListener('click', logoutAccount);
+    return;
+  }
+  body.innerHTML = `
+    <p>输入邮箱后，我们会发送一封一次性登录链接。登录后可以把学习笔记同步到账号；未登录时笔记仍只保存在本机。</p>
+    <form id="account-login-form">
+      <label for="account-email">邮箱</label>
+      <input id="account-email" name="email" type="email" autocomplete="email" required>
+      <div class="dialog-actions">
+        <button type="submit" class="btn btn-primary">发送登录链接</button>
+      </div>
+    </form>
+    <p class="dialog-status" id="account-login-status" aria-live="polite"></p>`;
+  const form = document.getElementById('account-login-form');
+  if (form) form.addEventListener('submit', submitMagicLink);
+}
+
+async function submitMagicLink(event) {
+  event.preventDefault();
+  const input = document.getElementById('account-email');
+  const status = document.getElementById('account-login-status');
+  const email = input ? input.value.trim() : '';
+  if (status) status.textContent = '正在发送登录链接…';
+  try {
+    const { status: code, json } = await cloudFetch('/api/auth/magic-link', {
+      method: 'POST',
+      body: JSON.stringify({ email })
+    });
+    if (code === 202) {
+      if (status) status.textContent = '如果该邮箱可以登录，你会收到一封含一次性链接的邮件。';
+      return;
+    }
+    if (status) status.textContent = (json && json.error && json.error.message) || '发送失败，请稍后重试。';
+  } catch (_) {
+    cloud.apiState = 'unavailable';
+    renderAccountDialog();
+    updateAccountChrome();
+  }
+}
+
+async function logoutAccount() {
+  if (cloud.user) saveAccountNotes(cloud.user.id, state.notes);
+  try {
+    await cloudFetch('/api/auth/logout', { method: 'POST', body: '{}' });
+  } catch (_) {}
+  switchToAnonymousView();
+  closeAccountDialog();
+  handleRoute(false);
+  showToast('已退出登录，当前显示本机未登录笔记');
+}
+
+function openMergeDialog(items) {
+  const dialog = document.getElementById('merge-dialog');
+  const body = document.getElementById('merge-dialog-body');
+  if (!dialog || !body) return;
+  body.innerHTML = `
+    <p>检测到当前浏览器里有未登录时写下的笔记。导入前不会改动账号里已有的内容。</p>
+    <div class="conflict-list">
+      ${items.map(item => `
+        <article class="conflict-item" data-merge-day="${item.dayId}">
+          <h3>第 ${item.dayId} 天</h3>
+          <div class="conflict-cols">
+            <div><p class="card-label">本机未登录笔记</p><pre>${esc(item.localText)}</pre></div>
+            <div><p class="card-label">账号中的笔记</p><pre>${esc(item.accountText || '（空）')}</pre></div>
+          </div>
+          ${item.conflict ? `
+            <div class="dialog-actions">
+              <button type="button" class="btn btn-ghost" data-merge-choice="cloud" data-day="${item.dayId}">使用云端</button>
+              <button type="button" class="btn btn-primary" data-merge-choice="local" data-day="${item.dayId}">使用本机</button>
+            </div>` : `
+            <div class="dialog-actions">
+              <button type="button" class="btn btn-primary" data-merge-choice="import" data-day="${item.dayId}">导入这一天</button>
+            </div>`}
+        </article>`).join('')}
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-ghost" id="merge-skip">暂不导入</button>
+    </div>`;
+  if (!dialog.open) dialog.showModal();
+}
+
+function finishMergeIfIdle() {
+  if (!cloud.user) return;
+  const left = document.querySelectorAll('#merge-dialog-body [data-merge-day]');
+  if (left.length) return;
+  writeJsonStorage(mergeUserKey(cloud.user.id), { done: true });
+  const dialog = document.getElementById('merge-dialog');
+  if (dialog && dialog.open) dialog.close();
+}
+
+async function applyMergeChoice(dayId, choice) {
+  if (!cloud.user) return;
+  const anon = loadAnonNotesFromDisk();
+  const notes = loadAccountNotes(cloud.user.id);
+  const localText = typeof anon[dayId] === 'string' ? anon[dayId] : '';
+  if (choice === 'cloud') {
+    // keep account text
+  } else if (choice === 'local' || choice === 'import') {
+    notes[dayId] = localText;
+    saveAccountNotes(cloud.user.id, notes);
+    setVisibleNotes(notes);
+    const packed = dayMeta(cloud.user.id, dayId);
+    packed.day.pending = true;
+    packed.day.conflict = false;
+    saveSyncMeta(cloud.user.id, packed.meta);
+    await syncDay(dayId);
+  }
+  const article = document.querySelector(`#merge-dialog-body [data-merge-day="${dayId}"]`);
+  if (article) article.remove();
+  finishMergeIfIdle();
+  refreshNoteUi();
+}
+
+function openConflictDialog(dayId) {
+  if (!cloud.user) return;
+  const dialog = document.getElementById('conflict-dialog');
+  const body = document.getElementById('conflict-dialog-body');
+  if (!dialog || !body) return;
+  const notes = loadAccountNotes(cloud.user.id);
+  const info = dayMeta(cloud.user.id, dayId).day;
+  const localText = typeof notes[dayId] === 'string' ? notes[dayId] : '';
+  body.innerHTML = `
+    <p>第 ${dayId} 天的本机笔记和云端笔记不一样。请选择保留哪一份，系统不会自动覆盖。</p>
+    <div class="conflict-cols">
+      <div><p class="card-label">本机版本</p><pre>${esc(localText)}</pre></div>
+      <div><p class="card-label">云端版本</p><pre>${esc(info.remoteText || '')}</pre></div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-ghost" data-conflict-choice="cloud" data-day="${dayId}">使用云端版本</button>
+      <button type="button" class="btn btn-primary" data-conflict-choice="local" data-day="${dayId}">用本机版本覆盖云端</button>
+      <button type="button" class="btn btn-ghost" data-conflict-choice="later" data-day="${dayId}">稍后处理</button>
+    </div>`;
+  if (!dialog.open) dialog.showModal();
+}
+
+async function resolveConflict(dayId, choice) {
+  if (!cloud.user) return;
+  const packed = dayMeta(cloud.user.id, dayId);
+  const notes = loadAccountNotes(cloud.user.id);
+  if (choice === 'later') {
+    const dialog = document.getElementById('conflict-dialog');
+    if (dialog && dialog.open) dialog.close();
+    refreshNoteUi();
+    return;
+  }
+  if (choice === 'cloud') {
+    notes[dayId] = packed.day.remoteText || '';
+    packed.day.revision = packed.day.remoteRevision || packed.day.revision || 0;
+    packed.day.pending = false;
+    packed.day.conflict = false;
+    delete packed.day.remoteText;
+    delete packed.day.remoteRevision;
+    saveAccountNotes(cloud.user.id, notes);
+    saveSyncMeta(cloud.user.id, packed.meta);
+    setVisibleNotes(notes);
+  } else if (choice === 'local') {
+    const ok = window.confirm('确定用本机版本覆盖云端笔记吗？另一台设备上尚未同步的修改可能会被替换。');
+    if (!ok) return;
+    const base = packed.day.remoteRevision || 0;
+    packed.day.conflict = false;
+    packed.day.pending = true;
+    packed.day.revision = base;
+    saveSyncMeta(cloud.user.id, packed.meta);
+    await syncDay(dayId, { forceBaseRevision: base });
+  }
+  const dialog = document.getElementById('conflict-dialog');
+  if (dialog && dialog.open) dialog.close();
+  refreshNoteUi();
+  handleRoute(false);
+}
+
+async function clearCloudNotes() {
+  if (!cloud.user) return;
+  const listed = await cloudFetch('/api/notes');
+  if (listed.status !== 200 || !listed.json || !Array.isArray(listed.json.notes)) {
+    throw new Error('cloud_clear_failed');
+  }
+  for (const note of listed.json.notes) {
+    const { status, json } = await cloudFetch(`/api/notes/${note.dayId}`, {
+      method: 'PUT',
+      body: JSON.stringify({ text: '', baseRevision: note.revision })
+    });
+    if (status === 409 && json && json.current && json.current.text === '') continue;
+    if (status !== 200) throw new Error('cloud_clear_failed');
+  }
+}
+
+function resetAccountLocalCache() {
+  if (!cloud.user) return;
+  saveAccountNotes(cloud.user.id, {});
+  saveSyncMeta(cloud.user.id, blankSyncMeta());
+  setVisibleNotes({});
+}
+
+async function bootstrapCloudSync() {
+  cloud.lastUser = loadLastUser();
+  updateAccountChrome();
+  updateSideFootNote();
+  if (!canUseCloudApi()) {
+    cloud.apiState = 'unavailable';
+    if (cloud.lastUser) switchToAnonymousView();
+    updateAccountChrome();
+    return;
+  }
+  try {
+    const health = await cloudFetch('/api/health');
+    if (health.status !== 200 || !health.json || health.json.ok !== true) {
+      cloud.apiState = 'unavailable';
+      if (!cloud.user && cloud.lastUser) {
+        setVisibleNotes(loadAnonNotesFromDisk());
+      }
+      updateAccountChrome();
+      updateSideFootNote();
+      if (currentRoute.name === 'day') setNoteStatus(currentNoteStatusMessage());
+      return;
+    }
+    cloud.apiState = 'ready';
+    const me = await cloudFetch('/api/auth/me');
+    const user = me.json && me.json.user;
+    if (user && user.id) {
+      applyLoggedInUser(user);
+      handleRoute(false);
+      await pullRemoteNotes();
+      maybeOfferImport();
+    } else {
+      if (cloud.lastUser) saveAccountNotes(cloud.lastUser.id, loadAccountNotes(cloud.lastUser.id));
+      switchToAnonymousView();
+      handleRoute(false);
+    }
+  } catch (_) {
+    cloud.apiState = 'unavailable';
+    if (cloud.lastUser && !cloud.user) setVisibleNotes(loadAnonNotesFromDisk());
+    updateAccountChrome();
+    updateSideFootNote();
+    if (currentRoute.name === 'day') setNoteStatus(currentNoteStatusMessage());
+  }
+}
+
+function bindCloudUi() {
+  const accountBtn = document.getElementById('account-btn');
+  const accountDialog = document.getElementById('account-dialog');
+  const accountClose = document.getElementById('account-close');
+  const mergeClose = document.getElementById('merge-close');
+  const conflictClose = document.getElementById('conflict-close');
+  if (accountBtn) accountBtn.addEventListener('click', openAccountDialog);
+  if (accountClose) accountClose.addEventListener('click', closeAccountDialog);
+  if (mergeClose) mergeClose.addEventListener('click', () => {
+    const dialog = document.getElementById('merge-dialog');
+    if (dialog && dialog.open) dialog.close();
+  });
+  if (conflictClose) conflictClose.addEventListener('click', () => {
+    const dialog = document.getElementById('conflict-dialog');
+    if (dialog && dialog.open) dialog.close();
+  });
+  if (accountDialog) {
+    accountDialog.addEventListener('click', event => {
+      if (event.target === accountDialog) closeAccountDialog();
+    });
+  }
+  const mergeDialog = document.getElementById('merge-dialog');
+  if (mergeDialog) {
+    mergeDialog.addEventListener('click', event => {
+      if (event.target.id === 'merge-skip' || event.target.closest('#merge-skip')) {
+        if (cloud.user) writeJsonStorage(mergeUserKey(cloud.user.id), { done: true });
+        mergeDialog.close();
+        return;
+      }
+      const btn = event.target.closest('[data-merge-choice]');
+      if (btn) applyMergeChoice(Number(btn.getAttribute('data-day')), btn.getAttribute('data-merge-choice'));
+    });
+  }
+  const conflictDialog = document.getElementById('conflict-dialog');
+  if (conflictDialog) {
+    conflictDialog.addEventListener('click', event => {
+      const btn = event.target.closest('[data-conflict-choice]');
+      if (btn) resolveConflict(Number(btn.getAttribute('data-day')), btn.getAttribute('data-conflict-choice'));
+    });
+  }
+  document.addEventListener('click', event => {
+    const open = event.target.closest('[data-open-conflict]');
+    if (open) openConflictDialog(Number(open.getAttribute('data-open-conflict')));
+  });
+  window.addEventListener('online', () => { retryPendingSync(); });
+  window.addEventListener('focus', () => { retryPendingSync(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') retryPendingSync();
+  });
+}
+
+function startCloudSync() {
+  if (cloud.started) return;
+  cloud.started = true;
+  bindCloudUi();
+  bootstrapCloudSync();
+}
+
 'use strict';
 
 /* ============================================================
@@ -1874,7 +2715,17 @@ let state = loadState();
 function saveState() {
   if (!storageOK) return false;
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    if (typeof isLoggedIn === 'function' && isLoggedIn() && cloud.user) {
+      saveAccountNotes(cloud.user.id, state.notes);
+      const disk = readJsonStorage(STORAGE_KEY, blankState());
+      disk.completed = state.completed;
+      disk.answers = state.answers;
+      disk.checks = state.checks;
+      if (!disk.notes || typeof disk.notes !== 'object' || Array.isArray(disk.notes)) disk.notes = {};
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(disk));
+    } else {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
     return true;
   } catch (err) {
     storageOK = false;
@@ -1942,6 +2793,12 @@ let printOpened = [];
 function updateStorageWarning() {
   if (!els.storageWarning) return;
   els.storageWarning.hidden = storageOK;
+  if (!storageOK) {
+    const syncHint = (typeof isLoggedIn === 'function' && isLoggedIn() && cloud.apiState === 'ready')
+      ? '已登录时，云同步仍会尝试把笔记保存到账号。'
+      : '云同步当前不可用。';
+    els.storageWarning.textContent = `此浏览器禁用了本地存储；进度与笔记在关闭页面后会丢失。${syncHint}`;
+  }
 }
 function showToast(message) {
   clearTimeout(toastTimer);
@@ -1981,7 +2838,7 @@ function renderSidebar(scrollActive = false) {
   const note = done === DAYS.length
     ? `${TOTAL_DAYS} 天全部完成。可以开始第二轮复盘。`
     : done === 0
-      ? '任选一天开始；记录只保存在当前浏览器。'
+      ? '任选一天开始；完成状态仍保存在当前浏览器。'
       : `已完成 ${percent}%。保持节奏，不必按日历补课。`;
   const progress = `
     <div class="side-progress">
@@ -2248,13 +3105,15 @@ function renderDay(day) {
           <p>用 Java 术语或自己的话写 2–3 句；下次回来先看这里。</p>
           <label class="sr-only" for="day-notes">第 ${day.id} 天学习笔记</label>
           <textarea id="day-notes" class="notes-area" data-day="${day.id}" placeholder="今天最想记住的是……">${esc(note)}</textarea>
-          <div class="note-status" id="note-status">${storageOK ? '仅保存在当前浏览器' : '本地存储不可用，关闭页面后会丢失'}</div>
+          <div class="note-status" id="note-status" aria-live="polite">${typeof currentNoteStatusMessage === 'function' ? currentNoteStatusMessage() : (storageOK ? '仅保存在本机；登录后可跨设备同步' : '本地存储不可用，关闭页面后会丢失')}</div>
+          <div class="note-conflict-actions" id="note-conflict-actions" hidden></div>
         </section>
       </aside>
     </div>
   </div>`;
 
   initWidgets(els.view);
+  if (typeof renderConflictActions === 'function') renderConflictActions();
 }
 
 /* ============================================================
@@ -2455,8 +3314,11 @@ function handleNotesInput(textarea) {
   noteTimer = setTimeout(() => {
     noteTimer = 0;
     saveState();
+    if (typeof markLocalNoteChanged === 'function') markLocalNoteChanged(dayId, textarea.value);
     if (currentRoute.name === 'day' && currentRoute.dayId === dayId) {
-      setNoteStatus(storageOK ? '已保存到当前浏览器' : '本地存储不可用，关闭页面后会丢失');
+      setNoteStatus(typeof currentNoteStatusMessage === 'function'
+        ? currentNoteStatusMessage()
+        : (storageOK ? '仅保存在本机；登录后可跨设备同步' : '本地存储不可用，关闭页面后会丢失'));
     }
   }, 260);
 }
@@ -2599,7 +3461,7 @@ function exportRecord() {
   const payload = {
     app: 'LLM 30 学习手册', version: 1,
     exportedAt: new Date().toISOString(),
-    note: '这是本机浏览器里保存的学习记录备份，不包含页面教材内容。',
+    note: '这是当前页面看到的学习记录备份，不包含页面教材内容。未登录时来自本机；登录后笔记为当前账号内容。完成状态、自测和任务勾选仍来自本机。',
     state
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
@@ -2616,15 +3478,55 @@ function exportRecord() {
   showToast('学习记录已导出为 JSON');
 }
 function resetRecord() {
-  const ok = window.confirm('确定清空全部学习记录吗？这会删除 ${TOTAL_DAYS} 天的完成状态、自测、任务勾选和笔记；页面教材本身不受影响。');
-  if (!ok) return;
+  openResetDialog();
+}
+
+function openResetDialog() {
+  const dialog = document.getElementById('reset-dialog');
+  const cloudWrap = document.getElementById('reset-cloud-wrap');
+  const cloudCheck = document.getElementById('reset-cloud-notes');
+  if (!dialog) return;
+  if (cloudWrap) cloudWrap.hidden = !(typeof isLoggedIn === 'function' && isLoggedIn());
+  if (cloudCheck) cloudCheck.checked = false;
+  if (!dialog.open) dialog.showModal();
+}
+
+async function confirmResetRecord() {
+  const cloudCheck = document.getElementById('reset-cloud-notes');
+  const alsoCloud = Boolean(cloudCheck && cloudCheck.checked && typeof isLoggedIn === 'function' && isLoggedIn());
+  if (alsoCloud) {
+    const sure = window.confirm('确定同时清空账号里的云端笔记吗？此操作会把各天笔记同步为空，且不能从本页恢复。');
+    if (!sure) return;
+  }
+  const dialog = document.getElementById('reset-dialog');
+  if (dialog && dialog.open) dialog.close();
+
+  const loggedIn = typeof isLoggedIn === 'function' && isLoggedIn() && cloud.user;
+  const anonNotes = loggedIn && typeof loadAnonNotesFromDisk === 'function' ? loadAnonNotesFromDisk() : {};
   Object.keys(state).forEach(k => delete state[k]);
   Object.assign(state, blankState());
   noteTimer = 0;
   try { window.localStorage.removeItem(STORAGE_KEY); } catch (_) { storageOK = false; updateStorageWarning(); }
-  saveState();
+
+  if (loggedIn) {
+    if (typeof persistAnonNotes === 'function') persistAnonNotes(anonNotes);
+    if (typeof resetAccountLocalCache === 'function') resetAccountLocalCache();
+    if (alsoCloud && typeof clearCloudNotes === 'function') {
+      try {
+        await clearCloudNotes();
+        showToast('本机记录和账号云端笔记已清空');
+      } catch (_) {
+        showToast('本机记录已清空，但云端笔记未能全部清空');
+      }
+    } else {
+      showToast('已清空当前浏览器记录；账号云端笔记仍保留');
+      if (typeof pullRemoteNotes === 'function') await pullRemoteNotes();
+    }
+  } else {
+    saveState();
+    showToast('学习记录已重置');
+  }
   handleRoute(false);
-  showToast('学习记录已重置');
 }
 
 /* ============================================================
@@ -2665,6 +3567,18 @@ function init() {
   });
   els.exportBtn.addEventListener('click', exportRecord);
   els.resetBtn.addEventListener('click', resetRecord);
+  const resetDialog = document.getElementById('reset-dialog');
+  const resetCancel = document.getElementById('reset-cancel');
+  const resetCancelBtn = document.getElementById('reset-cancel-btn');
+  const resetConfirm = document.getElementById('reset-confirm');
+  if (resetCancel) resetCancel.addEventListener('click', () => { if (resetDialog && resetDialog.open) resetDialog.close(); });
+  if (resetCancelBtn) resetCancelBtn.addEventListener('click', () => { if (resetDialog && resetDialog.open) resetDialog.close(); });
+  if (resetConfirm) resetConfirm.addEventListener('click', () => { confirmResetRecord(); });
+  if (resetDialog) {
+    resetDialog.addEventListener('click', event => {
+      if (event.target === resetDialog) resetDialog.close();
+    });
+  }
   els.printBtn.addEventListener('click', () => window.print());
   els.skipLink.addEventListener('click', () => { try { els.view.focus(); } catch (_) {} });
 
@@ -2674,7 +3588,10 @@ function init() {
 
   window.addEventListener('hashchange', () => handleRoute(false));
   window.addEventListener('resize', () => { syncSidebarForViewport(); });
-  window.addEventListener('pagehide', () => { if (noteTimer) { clearTimeout(noteTimer); noteTimer = 0; saveState(); } });
+  window.addEventListener('pagehide', () => {
+    if (noteTimer) { clearTimeout(noteTimer); noteTimer = 0; saveState(); }
+    if (typeof isLoggedIn === 'function' && isLoggedIn() && cloud.user) saveAccountNotes(cloud.user.id, state.notes);
+  });
   window.addEventListener('beforeprint', () => {
     printOpened = [...els.view.querySelectorAll('details:not([open])')];
     printOpened.forEach(d => { d.open = true; });
@@ -2685,7 +3602,8 @@ function init() {
   });
 
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && document.body.classList.contains('nav-open') && !els.searchDialog.open) {
+    const blockingDialog = document.querySelector('dialog[open]:not(#search-dialog)');
+    if (event.key === 'Escape' && document.body.classList.contains('nav-open') && !els.searchDialog.open && !blockingDialog) {
       setSidebar(false, true);
       return;
     }
@@ -2701,6 +3619,7 @@ function init() {
   buildSearchIndex();
   syncSidebarForViewport();
   handleRoute(true);
+  if (typeof startCloudSync === 'function') startCloudSync();
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

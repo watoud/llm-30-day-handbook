@@ -10,3 +10,15 @@ deploy.sh
 PROJECT_CONTEXT.md
 .publish-*/
 .publish-secret
+
+# Notes sync server: dependencies, secrets, data, logs
+node_modules/
+server/node_modules/
+server/.env
+server/data/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.log
+.env
+.env.local

@@ -1,0 +1,22 @@
+[Unit]
+Description=LLM 30 notes sync API
+After=network.target
+
+[Service]
+Type=simple
+User=llm30
+Group=llm30
+WorkingDirectory=/opt/llm30-notes/server
+EnvironmentFile=/etc/llm30/notes.env
+ExecStart=/usr/bin/node src/index.js
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/llm30
+ReadOnlyPaths=/opt/llm30-notes
+
+[Install]
+WantedBy=multi-user.target

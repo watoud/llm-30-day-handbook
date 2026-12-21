@@ -1,0 +1,45 @@
+# Example only. Replace placeholders before use.
+# Do not copy production hostnames, certificate paths, or real filesystem locations into Git.
+
+server {
+    listen 443 ssl;
+    server_name handbook.example.com;
+
+    # ssl_certificate     /etc/ssl/example/fullchain.pem;
+    # ssl_certificate_key /etc/ssl/example/privkey.pem;
+
+    root /var/www/handbook;
+    index index.html;
+
+    client_max_body_size 64k;
+
+    location /api/ {
+        proxy_pass http://127.0.0.1:8787;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 30s;
+        proxy_send_timeout 30s;
+        client_max_body_size 64k;
+    }
+
+    # Login links contain a one-time token in the query string.
+    location = /api/auth/verify {
+        access_log off;
+        proxy_pass http://127.0.0.1:8787;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    location = /healthz {
+        default_type text/plain;
+        return 200 "ok\n";
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}

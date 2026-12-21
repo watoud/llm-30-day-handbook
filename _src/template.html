@@ -24,11 +24,15 @@
       <div class="sidebar-content" id="sidebar-content"></div>
       <div class="sidebar-foot">
         <div class="storage-warning" id="storage-warning" hidden>此浏览器禁用了本地存储；进度与笔记在关闭页面后会丢失。</div>
+        <div class="account-box">
+          <button class="side-action" id="account-btn" type="button">登录 / 同步笔记</button>
+          <p class="account-status" id="account-status">未登录 · 笔记仅保存在本机</p>
+        </div>
         <div class="side-actions">
           <button class="side-action" id="export-btn" type="button">导出学习记录</button>
           <button class="side-action quiet" id="reset-btn" type="button">重置</button>
         </div>
-        <p class="side-foot-note">进度、自测与笔记保存在当前浏览器；不上传，不联网也可学。</p>
+        <p class="side-foot-note">未登录时，进度、自测与笔记只保存在当前浏览器。登录后可把笔记同步到账号；不联网也可继续学习。</p>
       </div>
     </aside>
     <button class="scrim" id="scrim" type="button" tabindex="-1" aria-hidden="true" aria-label="关闭课程目录"></button>
@@ -56,7 +60,7 @@
 
       <footer class="site-footer">
         <span>LLM 30 · 写给资深 Java 工程师的 AI 大模型理论学习手册</span>
-        <span>核心讲义与交互已内嵌 · 单文件 · 可离线 · 记录仅存本机</span>
+        <span>核心讲义与交互已内嵌 · 单文件 · 可离线 · 未登录时记录仅存本机</span>
       </footer>
     </div>
   </div>
@@ -72,6 +76,45 @@
       <p class="search-hint" id="search-hint">搜索 30 天讲义与术语；按 Enter 打开第一条结果。</p>
       <div class="search-results" id="search-results"></div>
       <div class="search-suggest" id="search-suggest" aria-label="热门搜索"></div>
+    </div>
+  </dialog>
+
+  <dialog class="account-dialog" id="account-dialog" aria-labelledby="account-title">
+    <div class="dialog-shell">
+      <div class="search-top"><p class="eyebrow" id="account-title">ACCOUNT / 登录与同步</p><button class="search-close" id="account-close" type="button" aria-label="关闭账号面板">×</button></div>
+      <div class="dialog-body" id="account-dialog-body"></div>
+    </div>
+  </dialog>
+
+  <dialog class="account-dialog" id="merge-dialog" aria-labelledby="merge-title">
+    <div class="dialog-shell">
+      <div class="search-top"><p class="eyebrow" id="merge-title">IMPORT / 导入本机笔记</p><button class="search-close" id="merge-close" type="button" aria-label="关闭导入对话框">×</button></div>
+      <div class="dialog-body" id="merge-dialog-body"></div>
+    </div>
+  </dialog>
+
+  <dialog class="account-dialog" id="conflict-dialog" aria-labelledby="conflict-title">
+    <div class="dialog-shell">
+      <div class="search-top"><p class="eyebrow" id="conflict-title">CONFLICT / 同步冲突</p><button class="search-close" id="conflict-close" type="button" aria-label="关闭冲突对话框">×</button></div>
+      <div class="dialog-body" id="conflict-dialog-body"></div>
+    </div>
+  </dialog>
+
+  <dialog class="account-dialog" id="reset-dialog" aria-labelledby="reset-title">
+    <div class="dialog-shell">
+      <div class="search-top"><p class="eyebrow" id="reset-title">RESET / 清空记录</p><button class="search-close" id="reset-cancel" type="button" aria-label="取消清空">×</button></div>
+      <div class="dialog-body">
+        <p>这会清空当前浏览器里的完成状态、自测、任务勾选和当前看到的笔记。页面教材本身不受影响。</p>
+        <p>默认不会删除账号里的云端笔记。</p>
+        <label class="reset-cloud" id="reset-cloud-wrap" hidden>
+          <input type="checkbox" id="reset-cloud-notes">
+          <span>同时清空账号里的云端笔记（需要再次确认）</span>
+        </label>
+        <div class="dialog-actions">
+          <button type="button" class="btn btn-ghost" id="reset-cancel-btn">取消</button>
+          <button type="button" class="btn btn-primary" id="reset-confirm">确认清空本机记录</button>
+        </div>
+      </div>
     </div>
   </dialog>
 
