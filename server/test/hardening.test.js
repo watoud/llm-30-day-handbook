@@ -129,7 +129,7 @@ test('malformed cookie values are treated as unauthenticated instead of returnin
 });
 
 test('bodies over the limit get a 413 JSON response without disconnecting the server', async () => {
-  const ctx = await startTestServer();
+  const ctx = await startTestServer({ config: { bodyLimitBytes: 64 * 1024, stateMaxBytes: 64 * 1024 } });
   try {
     const login = await loginAs(ctx, 'big-body@example.com');
 

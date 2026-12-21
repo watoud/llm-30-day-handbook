@@ -22,6 +22,9 @@ export async function startTestServer(overrides = {}) {
     magicLinkTtlMinutes: overrides.magicLinkTtlMinutes ?? 15,
     sessionDays: 30,
     allowedEmails: overrides.allowedEmails || [],
+    syncCodeHash: overrides.syncCodeHash,
+    stateMaxBytes: overrides.stateMaxBytes,
+    bodyLimitBytes: overrides.bodyLimitBytes,
     ...overrides.config
   });
   const app = createApp({ db, config, mailer });

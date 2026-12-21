@@ -25,14 +25,14 @@
       <div class="sidebar-foot">
         <div class="storage-warning" id="storage-warning" hidden>此浏览器禁用了本地存储；进度与笔记在关闭页面后会丢失。</div>
         <div class="account-box">
-          <button class="side-action" id="account-btn" type="button">登录 / 同步笔记</button>
-          <p class="account-status" id="account-status" aria-live="polite">未登录 · 笔记仅保存在本机</p>
+          <button class="side-action" id="account-btn" type="button">云同步 / 同步码</button>
+          <p class="account-status" id="account-status" aria-live="polite">未连接云端 · 仅保存在本机</p>
         </div>
         <div class="side-actions">
           <button class="side-action" id="export-btn" type="button">导出学习记录</button>
           <button class="side-action quiet" id="reset-btn" type="button">重置</button>
         </div>
-        <p class="side-foot-note">未登录时，进度、自测与笔记只保存在当前浏览器。登录后可把笔记同步到账号；不联网也可继续学习。</p>
+        <p class="side-foot-note">未连接云端时，学习记录只保存在当前浏览器。输入同步码后可把整份学习记录直接保存到云端；不联网也能继续学习。</p>
       </div>
     </aside>
     <button class="scrim" id="scrim" type="button" tabindex="-1" aria-hidden="true" aria-label="关闭课程目录"></button>
@@ -60,7 +60,7 @@
 
       <footer class="site-footer">
         <span>LLM 30 · 写给资深 Java 工程师的 AI 大模型理论学习手册</span>
-        <span>核心讲义与交互已内嵌 · 单文件 · 可离线 · 未登录时记录仅存本机</span>
+        <span>核心讲义与交互已内嵌 · 单文件 · 可离线 · 未连接云端时记录仅存本机</span>
       </footer>
     </div>
   </div>
@@ -81,15 +81,8 @@
 
   <dialog class="account-dialog" id="account-dialog" aria-labelledby="account-title">
     <div class="dialog-shell">
-      <div class="search-top"><p class="eyebrow" id="account-title">ACCOUNT / 登录与同步</p><button class="search-close" id="account-close" type="button" aria-label="关闭账号面板">×</button></div>
+      <div class="search-top"><p class="eyebrow" id="account-title">SYNC / 云端同步</p><button class="search-close" id="account-close" type="button" aria-label="关闭云同步面板">×</button></div>
       <div class="dialog-body" id="account-dialog-body"></div>
-    </div>
-  </dialog>
-
-  <dialog class="account-dialog" id="merge-dialog" aria-labelledby="merge-title">
-    <div class="dialog-shell">
-      <div class="search-top"><p class="eyebrow" id="merge-title">IMPORT / 导入本机笔记</p><button class="search-close" id="merge-close" type="button" aria-label="关闭导入对话框">×</button></div>
-      <div class="dialog-body" id="merge-dialog-body"></div>
     </div>
   </dialog>
 
@@ -104,15 +97,11 @@
     <div class="dialog-shell">
       <div class="search-top"><p class="eyebrow" id="reset-title">RESET / 清空记录</p><button class="search-close" id="reset-cancel" type="button" aria-label="取消清空">×</button></div>
       <div class="dialog-body">
-        <p>这会清空当前浏览器里的完成状态、自测、任务勾选，并清除本机笔记缓存。页面教材本身不受影响。</p>
-        <p>未登录时，本机笔记会一并清空。登录后的笔记来自账号，默认不会删除云端笔记，清空后会重新从云端载入。</p>
-        <label class="reset-cloud" id="reset-cloud-wrap" hidden>
-          <input type="checkbox" id="reset-cloud-notes">
-          <span>同时清空账号里的云端笔记（需要再次确认）</span>
-        </label>
+        <p>这会清空本机的全部学习记录：笔记、完成天数、任务勾选和自测答案。页面教材本身不受影响。</p>
+        <p>如果已连接云端，清空后的状态也会直接保存到服务器，其他设备将看到空记录。</p>
         <div class="dialog-actions">
           <button type="button" class="btn btn-ghost" id="reset-cancel-btn">取消</button>
-          <button type="button" class="btn btn-primary" id="reset-confirm">确认清空本机记录</button>
+          <button type="button" class="btn btn-primary" id="reset-confirm">确认清空全部记录</button>
         </div>
       </div>
     </div>

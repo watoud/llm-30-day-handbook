@@ -10,7 +10,9 @@ const DEFAULTS = {
   smtpUrl: '',
   mailFrom: '',
   staticHtmlPath: '',
-  bodyLimitBytes: 64 * 1024,
+  bodyLimitBytes: 2 * 1024 * 1024,
+  stateMaxBytes: 1024 * 1024,
+  syncCodeHash: '',
   noteMaxChars: 16000,
   minDayId: 1,
   maxDayId: 30
@@ -75,6 +77,15 @@ function parseAppOrigin(value) {
   return url.origin;
 }
 
+function parseSyncCodeHash(value) {
+  const hash = value == null ? '' : String(value).trim();
+  if (!hash) return '';
+  if (!/^[0-9a-f]{64}$/.test(hash)) {
+    throw new Error('Invalid SYNC_CODE_HASH: expected 64 lowercase hex characters or empty');
+  }
+  return hash;
+}
+
 function parseAllowedEmails(value) {
   if (!value || !String(value).trim()) return [];
   return String(value)
@@ -110,7 +121,14 @@ export function loadConfig(env = process.env, overrides = {}) {
   const sessionDaysValue = pick(overrides, env, 'sessionDays', 'SESSION_DAYS') ?? DEFAULTS.sessionDays;
   const ttlValue = pick(overrides, env, 'magicLinkTtlMinutes', 'MAGIC_LINK_TTL_MINUTES') ?? DEFAULTS.magicLinkTtlMinutes;
   const bodyLimitValue = pick(overrides, env, 'bodyLimitBytes', 'BODY_LIMIT_BYTES') ?? DEFAULTS.bodyLimitBytes;
+  const stateMaxValue = pick(overrides, env, 'stateMaxBytes', 'STATE_MAX_BYTES') ?? DEFAULTS.stateMaxBytes;
   const noteMaxValue = pick(overrides, env, 'noteMaxChars', 'NOTE_MAX_CHARS') ?? DEFAULTS.noteMaxChars;
+  const syncCodeHash = parseSyncCodeHash(pick(overrides, env, 'syncCodeHash', 'SYNC_CODE_HASH') ?? DEFAULTS.syncCodeHash);
+  const bodyLimitBytes = parsePositiveInteger(bodyLimitValue, 'BODY_LIMIT_BYTES');
+  const stateMaxBytes = parsePositiveInteger(stateMaxValue, 'STATE_MAX_BYTES');
+  if (stateMaxBytes > bodyLimitBytes) {
+    throw new Error('Invalid STATE_MAX_BYTES: must not exceed BODY_LIMIT_BYTES');
+  }
 
   return {
     port: parsePort(portValue),
@@ -125,7 +143,9 @@ export function loadConfig(env = process.env, overrides = {}) {
     smtpUrl: String(overrides.smtpUrl ?? envValue(env, 'SMTP_URL') ?? DEFAULTS.smtpUrl),
     mailFrom: String(overrides.mailFrom ?? envValue(env, 'MAIL_FROM') ?? DEFAULTS.mailFrom),
     staticHtmlPath: String(overrides.staticHtmlPath ?? envValue(env, 'STATIC_HTML_PATH') ?? DEFAULTS.staticHtmlPath),
-    bodyLimitBytes: parsePositiveInteger(bodyLimitValue, 'BODY_LIMIT_BYTES'),
+    bodyLimitBytes,
+    stateMaxBytes,
+    syncCodeHash,
     noteMaxChars: parsePositiveInteger(noteMaxValue, 'NOTE_MAX_CHARS'),
     minDayId: DEFAULTS.minDayId,
     maxDayId: DEFAULTS.maxDayId

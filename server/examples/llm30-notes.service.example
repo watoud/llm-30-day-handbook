@@ -1,5 +1,5 @@
 [Unit]
-Description=LLM 30 notes sync API
+Description=LLM 30 cloud state sync API
 After=network.target
 
 [Service]

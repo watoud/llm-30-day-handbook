@@ -44,6 +44,18 @@ const MIGRATIONS = [
       CREATE INDEX IF NOT EXISTS idx_sessions_expires ON sessions(expires_at);
       CREATE INDEX IF NOT EXISTS idx_login_tokens_expires ON login_tokens(expires_at);
     `
+  },
+  {
+    id: 2,
+    sql: `
+      CREATE TABLE IF NOT EXISTS study_state (
+        user_id INTEGER PRIMARY KEY,
+        state_json TEXT NOT NULL,
+        revision INTEGER NOT NULL,
+        updated_at TEXT NOT NULL,
+        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+      );
+    `
   }
 ];
 

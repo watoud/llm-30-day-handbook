@@ -71,25 +71,18 @@ function loadState() {
 let state = loadState();
 
 function saveState() {
-  if (!storageOK) return false;
-  try {
-    if (typeof isLoggedIn === 'function' && isLoggedIn() && cloud.user) {
-      saveAccountNotes(cloud.user.id, state.notes);
-      const disk = readJsonStorage(STORAGE_KEY, blankState());
-      disk.completed = state.completed;
-      disk.answers = state.answers;
-      disk.checks = state.checks;
-      if (!disk.notes || typeof disk.notes !== 'object' || Array.isArray(disk.notes)) disk.notes = {};
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(disk));
-    } else {
+  let saved = false;
+  if (storageOK) {
+    try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      saved = true;
+    } catch (err) {
+      storageOK = false;
+      updateStorageWarning();
     }
-    return true;
-  } catch (err) {
-    storageOK = false;
-    updateStorageWarning();
-    return false;
   }
+  if (typeof cloudStateChanged === 'function') cloudStateChanged();
+  return saved;
 }
 function isDone(id) { return state.completed[id] === true; }
 function doneCount() { return DAYS.reduce((n, d) => n + (isDone(d.id) ? 1 : 0), 0); }
@@ -153,7 +146,7 @@ function updateStorageWarning() {
   els.storageWarning.hidden = storageOK;
   if (!storageOK) {
     const syncHint = (typeof isLoggedIn === 'function' && isLoggedIn() && cloud.apiState === 'ready')
-      ? '已登录时，云同步仍会尝试把笔记保存到账号。'
+      ? '已连接云端时，修改仍会尝试直接保存到服务器。'
       : '云同步当前不可用。';
     els.storageWarning.textContent = `此浏览器禁用了本地存储；进度与笔记在关闭页面后会丢失。${syncHint}`;
   }
@@ -196,7 +189,7 @@ function renderSidebar(scrollActive = false) {
   const note = done === DAYS.length
     ? `${TOTAL_DAYS} 天全部完成。可以开始第二轮复盘。`
     : done === 0
-      ? '任选一天开始；完成状态仍保存在当前浏览器。'
+      ? '任选一天开始；未连接云端时记录只保存在当前浏览器。'
       : `已完成 ${percent}%。保持节奏，不必按日历补课。`;
   const progress = `
     <div class="side-progress">
@@ -463,7 +456,7 @@ function renderDay(day) {
           <p>用 Java 术语或自己的话写 2–3 句；下次回来先看这里。</p>
           <label class="sr-only" for="day-notes">第 ${day.id} 天学习笔记</label>
           <textarea id="day-notes" class="notes-area" data-day="${day.id}" placeholder="今天最想记住的是……">${esc(note)}</textarea>
-          <div class="note-status" id="note-status" aria-live="polite">${typeof currentNoteStatusMessage === 'function' ? currentNoteStatusMessage() : (storageOK ? '仅保存在本机；登录后可跨设备同步' : '本地存储不可用，关闭页面后会丢失')}</div>
+          <div class="note-status" id="note-status" aria-live="polite">${typeof currentNoteStatusMessage === 'function' ? currentNoteStatusMessage() : (storageOK ? '仅保存在本机；输入同步码后可直接保存到云端' : '本地存储不可用，关闭页面后会丢失')}</div>
           <div class="note-conflict-actions" id="note-conflict-actions" hidden></div>
         </section>
       </aside>
@@ -667,18 +660,10 @@ function handleNotesInput(textarea) {
   if (currentRoute.name !== 'day') return;
   const dayId = currentRoute.dayId;
   state.notes[dayId] = textarea.value;
-  if (typeof markLocalNoteChanged === 'function') markLocalNoteChanged(dayId, textarea.value);
-  setNoteStatus('正在保存…');
-  clearTimeout(noteTimer);
-  noteTimer = setTimeout(() => {
-    noteTimer = 0;
-    saveState();
-    if (currentRoute.name === 'day' && currentRoute.dayId === dayId) {
-      setNoteStatus(typeof currentNoteStatusMessage === 'function'
-        ? currentNoteStatusMessage()
-        : (storageOK ? '仅保存在本机；登录后可跨设备同步' : '本地存储不可用，关闭页面后会丢失'));
-    }
-  }, 260);
+  saveState();
+  setNoteStatus(typeof currentNoteStatusMessage === 'function'
+    ? currentNoteStatusMessage()
+    : (storageOK ? '仅保存在本机；输入同步码后可直接保存到云端' : '本地存储不可用，关闭页面后会丢失'));
 }
 
 /* ============================================================
@@ -819,7 +804,7 @@ function exportRecord() {
   const payload = {
     app: 'LLM 30 学习手册', version: 1,
     exportedAt: new Date().toISOString(),
-    note: '这是当前页面看到的学习记录备份，不包含页面教材内容。未登录时来自本机；登录后笔记为当前账号内容。完成状态、自测和任务勾选仍来自本机。',
+    note: '这是当前页面看到的学习记录备份，不包含页面教材内容。未连接云端时来自本机；已连接云端时为云端同步中的当前状态。',
     state
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
@@ -841,49 +826,22 @@ function resetRecord() {
 
 function openResetDialog() {
   const dialog = document.getElementById('reset-dialog');
-  const cloudWrap = document.getElementById('reset-cloud-wrap');
-  const cloudCheck = document.getElementById('reset-cloud-notes');
   if (!dialog) return;
-  if (cloudWrap) cloudWrap.hidden = !(typeof isLoggedIn === 'function' && isLoggedIn());
-  if (cloudCheck) cloudCheck.checked = false;
   if (!dialog.open) dialog.showModal();
 }
 
 async function confirmResetRecord() {
-  const cloudCheck = document.getElementById('reset-cloud-notes');
-  const alsoCloud = Boolean(cloudCheck && cloudCheck.checked && typeof isLoggedIn === 'function' && isLoggedIn());
-  if (alsoCloud) {
-    const sure = window.confirm('确定同时清空账号里的云端笔记吗？此操作会把各天笔记同步为空，且不能从本页恢复。');
-    if (!sure) return;
-  }
   const dialog = document.getElementById('reset-dialog');
   if (dialog && dialog.open) dialog.close();
-
-  const loggedIn = typeof isLoggedIn === 'function' && isLoggedIn() && cloud.user;
-  const anonNotes = loggedIn && typeof loadAnonNotesFromDisk === 'function' ? loadAnonNotesFromDisk() : {};
+  if (noteTimer) { clearTimeout(noteTimer); noteTimer = 0; }
+  if (typeof resetCloudConflict === 'function') resetCloudConflict();
   Object.keys(state).forEach(k => delete state[k]);
   Object.assign(state, blankState());
-  if (noteTimer) { clearTimeout(noteTimer); noteTimer = 0; }
   try { window.localStorage.removeItem(STORAGE_KEY); } catch (_) { storageOK = false; updateStorageWarning(); }
-
-  if (loggedIn) {
-    if (typeof persistAnonNotes === 'function') persistAnonNotes(anonNotes);
-    if (typeof resetAccountLocalCache === 'function') resetAccountLocalCache();
-    if (alsoCloud && typeof clearCloudNotes === 'function') {
-      try {
-        await clearCloudNotes();
-        showToast('本机记录和账号云端笔记已清空');
-      } catch (_) {
-        showToast('本机记录已清空，但云端笔记未能全部清空');
-      }
-    } else {
-      showToast('已清空当前浏览器记录；账号云端笔记仍保留');
-      if (typeof pullRemoteNotes === 'function') await pullRemoteNotes();
-    }
-  } else {
-    saveState();
-    showToast('学习记录已重置');
-  }
+  saveState();
+  showToast(typeof isLoggedIn === 'function' && isLoggedIn()
+    ? '学习记录已清空，正在同步到云端'
+    : '学习记录已重置');
   handleRoute(false);
 }
 
@@ -948,7 +906,6 @@ function init() {
   window.addEventListener('resize', () => { syncSidebarForViewport(); });
   window.addEventListener('pagehide', () => {
     if (noteTimer) { clearTimeout(noteTimer); noteTimer = 0; saveState(); }
-    if (typeof isLoggedIn === 'function' && isLoggedIn() && cloud.user) saveAccountNotes(cloud.user.id, state.notes);
   });
   window.addEventListener('beforeprint', () => {
     printOpened = [...els.view.querySelectorAll('details:not([open])')];

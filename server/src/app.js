@@ -7,7 +7,8 @@ import {
   isValidEmail,
   normalizeEmail,
   nowIso,
-  randomToken
+  randomToken,
+  safeEqualHex
 } from './crypto-util.js';
 import { cleanupExpired, pingDatabase, withImmediateTransaction } from './db.js';
 import {
@@ -25,6 +26,13 @@ import { mailConfigured } from './config.js';
 import { createRateLimiter } from './rate-limit.js';
 
 const SESSION_COOKIE = 'llm30_session';
+// Not a valid email address, so the legacy magic-link flow can never create or
+// sign in to this internal account.
+const SYNC_OWNER_EMAIL = '__llm30_sync_owner__';
+const STATE_KEYS = ['completed', 'notes', 'answers', 'checks'];
+const DAY_KEY_RE = /^[1-9][0-9]?$/;
+const INDEX_KEY_RE = /^(?:0|[1-9][0-9]*)$/;
+const ANSWER_KEY_RE = /^([1-9][0-9]?):((?:0|[1-9][0-9]*))$/;
 
 function logEvent(event, extra = {}) {
   const safe = { event, ...extra };
@@ -52,6 +60,52 @@ function requireMutationOrigin(req, res, config) {
   return false;
 }
 
+function normalizeSyncCode(value) {
+  if (typeof value !== 'string') return null;
+  return value.trim().toLowerCase().replace(/[\s-]+/g, '');
+}
+
+function isPlainObject(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function isDayKey(value, config) {
+  if (!DAY_KEY_RE.test(value)) return false;
+  const day = Number(value);
+  return day >= config.minDayId && day <= config.maxDayId;
+}
+
+function isIndexKey(value) {
+  return INDEX_KEY_RE.test(value) && Number.isSafeInteger(Number(value));
+}
+
+function isValidStudyState(state, config) {
+  if (!isPlainObject(state)) return false;
+  const topKeys = Object.keys(state);
+  if (topKeys.length !== STATE_KEYS.length) return false;
+  for (const key of STATE_KEYS) {
+    if (!Object.prototype.hasOwnProperty.call(state, key) || !isPlainObject(state[key])) return false;
+  }
+
+  for (const [dayKey, value] of Object.entries(state.completed)) {
+    if (!isDayKey(dayKey, config) || typeof value !== 'boolean') return false;
+  }
+  for (const [dayKey, value] of Object.entries(state.notes)) {
+    if (!isDayKey(dayKey, config) || typeof value !== 'string' || value.length > config.noteMaxChars) return false;
+  }
+  for (const [key, value] of Object.entries(state.answers)) {
+    const match = ANSWER_KEY_RE.exec(key);
+    if (!match || !isDayKey(match[1], config) || !isIndexKey(match[2]) || !Number.isSafeInteger(value)) return false;
+  }
+  for (const [dayKey, dayChecks] of Object.entries(state.checks)) {
+    if (!isDayKey(dayKey, config) || !isPlainObject(dayChecks)) return false;
+    for (const [indexKey, value] of Object.entries(dayChecks)) {
+      if (!isIndexKey(indexKey) || typeof value !== 'boolean') return false;
+    }
+  }
+  return true;
+}
+
 function getSessionUser(db, req) {
   const cookies = parseCookies(req.headers.cookie);
   const token = cookies[SESSION_COOKIE];
@@ -67,7 +121,12 @@ function getSessionUser(db, req) {
     db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(row.token_hash);
     return null;
   }
-  return { id: row.user_id, email: row.email, tokenHash: row.token_hash };
+  return {
+    id: row.user_id,
+    email: row.email,
+    tokenHash: row.token_hash,
+    internal: row.email === SYNC_OWNER_EMAIL
+  };
 }
 
 function parseJsonBody(buffer) {
@@ -99,6 +158,7 @@ function genericVerifyErrorPage() {
 export function createApp({ db, config, mailer }) {
   const emailLimiter = createRateLimiter({ windowMs: 15 * 60 * 1000, max: 5 });
   const ipLimiter = createRateLimiter({ windowMs: 15 * 60 * 1000, max: 20 });
+  const syncCodeLimiter = createRateLimiter({ windowMs: 15 * 60 * 1000, max: 10 });
 
   async function handle(req, res) {
     let url;
@@ -116,14 +176,22 @@ export function createApp({ db, config, mailer }) {
         let dbOk = false;
         try { dbOk = pingDatabase(db); } catch (_) { dbOk = false; }
         const mailOk = mailer.configured !== false && mailConfigured(config);
-        const payload = { ok: dbOk, db: dbOk, mailConfigured: mailOk };
+        const payload = {
+          ok: dbOk,
+          db: dbOk,
+          mailConfigured: mailOk,
+          syncConfigured: Boolean(config.syncCodeHash)
+        };
         sendJson(res, dbOk ? 200 : 503, payload);
         return;
       }
 
       if (method === 'GET' && pathname === '/api/auth/me') {
         const user = getSessionUser(db, req);
-        sendJson(res, 200, { user: user ? { id: user.id, email: user.email } : null });
+        const publicUser = user
+          ? (user.internal ? { id: user.id } : { id: user.id, email: user.email })
+          : null;
+        sendJson(res, 200, { user: publicUser });
         return;
       }
 
@@ -183,6 +251,59 @@ export function createApp({ db, config, mailer }) {
         return;
       }
 
+      if (method === 'POST' && pathname === '/api/auth/sync-code') {
+        if (!requireMutationOrigin(req, res, config)) return;
+        if (!config.syncCodeHash) {
+          sendError(res, 503, 'sync_unconfigured', '当前环境未配置同步码登录');
+          return;
+        }
+        const ipLimit = syncCodeLimiter.check(`ip:${clientIp(req)}`);
+        if (!ipLimit.allowed) {
+          sendError(res, 429, 'rate_limited', '请求过于频繁，请稍后再试', {}, {
+            'Retry-After': String(Math.max(ipLimit.retryAfterSec, 1))
+          });
+          return;
+        }
+        let body;
+        try {
+          body = parseJsonBody(await readBody(req, config.bodyLimitBytes));
+        } catch (err) {
+          if (err.code === 'payload_too_large') {
+            sendError(res, 413, 'payload_too_large', '请求体过大');
+            return;
+          }
+          sendError(res, 400, 'invalid_json', '请求格式不正确');
+          return;
+        }
+        const normalized = normalizeSyncCode(body && body.code);
+        if (!normalized || !safeEqualHex(hashToken(normalized), config.syncCodeHash)) {
+          sendError(res, 401, 'invalid_code', '同步码无效');
+          return;
+        }
+
+        const now = nowIso();
+        const session = withImmediateTransaction(db, () => {
+          let owner = db.prepare('SELECT id FROM users WHERE email = ?').get(SYNC_OWNER_EMAIL);
+          if (!owner) {
+            db.prepare('INSERT INTO users (email, created_at) VALUES (?, ?)').run(SYNC_OWNER_EMAIL, now);
+            owner = db.prepare('SELECT id FROM users WHERE email = ?').get(SYNC_OWNER_EMAIL);
+          }
+          const sessionRaw = randomToken(32);
+          const expires = addDays(new Date(), config.sessionDays).toISOString();
+          db.prepare('INSERT INTO sessions (token_hash, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)').run(
+            hashToken(sessionRaw), owner.id, expires, now
+          );
+          return { sessionRaw, maxAgeSec: config.sessionDays * 24 * 60 * 60 };
+        });
+        sendJson(res, 200, { ok: true }, {
+          'Set-Cookie': cookieHeader(SESSION_COOKIE, session.sessionRaw, {
+            maxAgeSec: session.maxAgeSec,
+            secure: config.cookieSecure
+          })
+        });
+        return;
+      }
+
       if (method === 'GET' && pathname === '/api/auth/verify') {
         const token = url.searchParams.get('token') || '';
         if (!token) {
@@ -230,6 +351,111 @@ export function createApp({ db, config, mailer }) {
         if (user) db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(user.tokenHash);
         sendEmpty(res, 204, {
           'Set-Cookie': cookieHeader(SESSION_COOKIE, '', { secure: config.cookieSecure, clear: true })
+        });
+        return;
+      }
+
+      if (method === 'GET' && pathname === '/api/state') {
+        const user = getSessionUser(db, req);
+        if (!user) {
+          sendError(res, 401, 'unauthorized', '请先登录');
+          return;
+        }
+        const row = db.prepare(`
+          SELECT state_json, revision, updated_at
+          FROM study_state
+          WHERE user_id = ?
+        `).get(user.id);
+        if (!row) {
+          sendJson(res, 200, { state: null, revision: 0, updatedAt: null });
+          return;
+        }
+        sendJson(res, 200, {
+          state: JSON.parse(row.state_json),
+          revision: row.revision,
+          updatedAt: row.updated_at
+        });
+        return;
+      }
+
+      if (method === 'PUT' && pathname === '/api/state') {
+        if (!requireMutationOrigin(req, res, config)) return;
+        const user = getSessionUser(db, req);
+        if (!user) {
+          sendError(res, 401, 'unauthorized', '请先登录');
+          return;
+        }
+        let body;
+        try {
+          body = parseJsonBody(await readBody(req, config.bodyLimitBytes));
+        } catch (err) {
+          if (err.code === 'payload_too_large') {
+            sendError(res, 413, 'payload_too_large', '请求体过大');
+            return;
+          }
+          sendError(res, 400, 'invalid_json', '请求格式不正确');
+          return;
+        }
+        if (!isPlainObject(body)) {
+          sendError(res, 400, 'invalid_body', '请求格式不正确');
+          return;
+        }
+        if (!Number.isSafeInteger(body.baseRevision) || body.baseRevision < 0) {
+          sendError(res, 400, 'invalid_revision', '版本号无效');
+          return;
+        }
+        if (!isPlainObject(body.state)) {
+          sendError(res, 400, 'invalid_state', '学习记录格式不正确');
+          return;
+        }
+        const serialized = JSON.stringify(body.state);
+        if (Buffer.byteLength(serialized, 'utf8') > config.stateMaxBytes) {
+          sendError(res, 413, 'state_too_large', '学习记录超过大小限制');
+          return;
+        }
+        if (!isValidStudyState(body.state, config)) {
+          sendError(res, 400, 'invalid_state', '学习记录格式不正确');
+          return;
+        }
+
+        const outcome = withImmediateTransaction(db, () => {
+          const current = db.prepare(`
+            SELECT state_json, revision, updated_at
+            FROM study_state
+            WHERE user_id = ?
+          `).get(user.id);
+          const now = nowIso();
+          if (!current) {
+            if (body.baseRevision !== 0) return { conflict: true, row: null };
+            db.prepare(`
+              INSERT INTO study_state (user_id, state_json, revision, updated_at)
+              VALUES (?, ?, 1, ?)
+            `).run(user.id, serialized, now);
+            return { conflict: false, revision: 1, updatedAt: now };
+          }
+          if (current.revision !== body.baseRevision) return { conflict: true, row: current };
+          const revision = current.revision + 1;
+          db.prepare(`
+            UPDATE study_state
+            SET state_json = ?, revision = ?, updated_at = ?
+            WHERE user_id = ?
+          `).run(serialized, revision, now, user.id);
+          return { conflict: false, revision, updatedAt: now };
+        });
+
+        if (outcome.conflict) {
+          sendJson(res, 409, {
+            error: { code: 'conflict', message: '云端学习记录已更新，请先处理冲突' },
+            state: outcome.row ? JSON.parse(outcome.row.state_json) : null,
+            revision: outcome.row ? outcome.row.revision : 0,
+            updatedAt: outcome.row ? outcome.row.updated_at : null
+          });
+          return;
+        }
+        sendJson(res, 200, {
+          state: body.state,
+          revision: outcome.revision,
+          updatedAt: outcome.updatedAt
         });
         return;
       }

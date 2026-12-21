@@ -1,4 +1,4 @@
-import { loadConfig, mailConfigured } from './config.js';
+import { loadConfig } from './config.js';
 import { openDatabase, cleanupExpired } from './db.js';
 import { createMailer } from './mail.js';
 import { createApp } from './app.js';
@@ -8,10 +8,6 @@ const config = loadConfig();
 const db = openDatabase(config.dbPath);
 const mailer = createMailer(config);
 const app = createApp({ db, config, mailer });
-
-if (!mailConfigured(config) && config.mailTransport !== 'memory') {
-  console.error('WARNING: SMTP is not configured. Magic-link login will return 503 until SMTP_URL and MAIL_FROM are set.');
-}
 
 const server = createHttpServer(app);
 
@@ -25,7 +21,7 @@ server.listen(config.port, config.host, () => {
     event: 'listening',
     host: config.host,
     port: config.port,
-    mailConfigured: mailConfigured(config)
+    syncConfigured: Boolean(config.syncCodeHash)
   }));
 });
 
