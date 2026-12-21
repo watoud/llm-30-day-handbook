@@ -1,4 +1,3 @@
-import http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -6,6 +5,7 @@ import { loadConfig } from '../src/config.js';
 import { openDatabase, checkpointAndClose } from '../src/db.js';
 import { createMemoryMailer } from '../src/mail.js';
 import { createApp } from '../src/app.js';
+import { createHttpServer } from '../src/http-server.js';
 
 export async function startTestServer(overrides = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'llm30-notes-'));
@@ -25,7 +25,7 @@ export async function startTestServer(overrides = {}) {
     ...overrides.config
   });
   const app = createApp({ db, config, mailer });
-  const server = http.createServer((req, res) => app.handle(req, res));
+  const server = createHttpServer(app);
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const { port } = server.address();
   const origin = `http://127.0.0.1:${port}`;

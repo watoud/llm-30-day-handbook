@@ -48,7 +48,7 @@ AI大模型30天理论学习手册.html       ← 构建产物
 
 ## 本地构建
 
-静态手册构建没有 npm 依赖，Node.js 18+ 即可。可选的笔记同步服务见 [server/README.md](<server/README.md>)，需要 Node.js 22+。
+静态手册构建没有 npm 依赖，Node.js 18+ 即可。可选的笔记同步服务见 [server/README.md](<server/README.md>)，需要 Node.js 22.13+（或 23.4+）。
 
 ```bash
 node _src/build.mjs --quiet   # 只输出一行构建结果

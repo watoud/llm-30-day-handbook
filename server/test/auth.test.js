@@ -64,9 +64,11 @@ test('verify rejects expired, reused, and forged tokens', async () => {
     const token = tokenFromMail(ctx.mailer);
     const first = await ctx.request('GET', `/api/auth/verify?token=${encodeURIComponent(token)}`, { originHeader: '' });
     assert.equal(first.res.status, 303);
+    assert.equal(first.res.headers.get('referrer-policy'), 'no-referrer');
 
     const reused = await ctx.request('GET', `/api/auth/verify?token=${encodeURIComponent(token)}`, { originHeader: '' });
     assert.equal(reused.res.status, 400);
+    assert.equal(reused.res.headers.get('referrer-policy'), 'no-referrer');
     assert.match(reused.text, /无效或已过期/);
     assert.doesNotMatch(reused.text, /reader@example.com/);
 

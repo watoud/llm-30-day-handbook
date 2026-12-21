@@ -667,12 +667,12 @@ function handleNotesInput(textarea) {
   if (currentRoute.name !== 'day') return;
   const dayId = currentRoute.dayId;
   state.notes[dayId] = textarea.value;
+  if (typeof markLocalNoteChanged === 'function') markLocalNoteChanged(dayId, textarea.value);
   setNoteStatus('正在保存…');
   clearTimeout(noteTimer);
   noteTimer = setTimeout(() => {
     noteTimer = 0;
     saveState();
-    if (typeof markLocalNoteChanged === 'function') markLocalNoteChanged(dayId, textarea.value);
     if (currentRoute.name === 'day' && currentRoute.dayId === dayId) {
       setNoteStatus(typeof currentNoteStatusMessage === 'function'
         ? currentNoteStatusMessage()
@@ -863,7 +863,7 @@ async function confirmResetRecord() {
   const anonNotes = loggedIn && typeof loadAnonNotesFromDisk === 'function' ? loadAnonNotesFromDisk() : {};
   Object.keys(state).forEach(k => delete state[k]);
   Object.assign(state, blankState());
-  noteTimer = 0;
+  if (noteTimer) { clearTimeout(noteTimer); noteTimer = 0; }
   try { window.localStorage.removeItem(STORAGE_KEY); } catch (_) { storageOK = false; updateStorageWarning(); }
 
   if (loggedIn) {

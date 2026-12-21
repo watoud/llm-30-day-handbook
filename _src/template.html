@@ -26,7 +26,7 @@
         <div class="storage-warning" id="storage-warning" hidden>此浏览器禁用了本地存储；进度与笔记在关闭页面后会丢失。</div>
         <div class="account-box">
           <button class="side-action" id="account-btn" type="button">登录 / 同步笔记</button>
-          <p class="account-status" id="account-status">未登录 · 笔记仅保存在本机</p>
+          <p class="account-status" id="account-status" aria-live="polite">未登录 · 笔记仅保存在本机</p>
         </div>
         <div class="side-actions">
           <button class="side-action" id="export-btn" type="button">导出学习记录</button>
@@ -104,8 +104,8 @@
     <div class="dialog-shell">
       <div class="search-top"><p class="eyebrow" id="reset-title">RESET / 清空记录</p><button class="search-close" id="reset-cancel" type="button" aria-label="取消清空">×</button></div>
       <div class="dialog-body">
-        <p>这会清空当前浏览器里的完成状态、自测、任务勾选和当前看到的笔记。页面教材本身不受影响。</p>
-        <p>默认不会删除账号里的云端笔记。</p>
+        <p>这会清空当前浏览器里的完成状态、自测、任务勾选，并清除本机笔记缓存。页面教材本身不受影响。</p>
+        <p>未登录时，本机笔记会一并清空。登录后的笔记来自账号，默认不会删除云端笔记，清空后会重新从云端载入。</p>
         <label class="reset-cloud" id="reset-cloud-wrap" hidden>
           <input type="checkbox" id="reset-cloud-notes">
           <span>同时清空账号里的云端笔记（需要再次确认）</span>

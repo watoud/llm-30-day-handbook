@@ -101,7 +101,13 @@ export function createApp({ db, config, mailer }) {
   const ipLimiter = createRateLimiter({ windowMs: 15 * 60 * 1000, max: 20 });
 
   async function handle(req, res) {
-    const url = new URL(req.url || '/', 'http://127.0.0.1');
+    let url;
+    try {
+      url = new URL(req.url || '/', 'http://127.0.0.1');
+    } catch (_) {
+      sendError(res, 400, 'invalid_request', '请求地址无效');
+      return;
+    }
     const pathname = url.pathname;
     const method = req.method || 'GET';
 
@@ -180,7 +186,7 @@ export function createApp({ db, config, mailer }) {
       if (method === 'GET' && pathname === '/api/auth/verify') {
         const token = url.searchParams.get('token') || '';
         if (!token) {
-          sendHtml(res, 400, genericVerifyErrorPage());
+          sendHtml(res, 400, genericVerifyErrorPage(), { 'Referrer-Policy': 'no-referrer' });
           return;
         }
         const tokenHash = hashToken(token);
@@ -202,11 +208,12 @@ export function createApp({ db, config, mailer }) {
           return { sessionRaw, maxAgeSec: config.sessionDays * 24 * 60 * 60 };
         });
         if (!result) {
-          sendHtml(res, 400, genericVerifyErrorPage());
+          sendHtml(res, 400, genericVerifyErrorPage(), { 'Referrer-Policy': 'no-referrer' });
           return;
         }
         res.writeHead(303, {
           Location: '/',
+          'Referrer-Policy': 'no-referrer',
           'Set-Cookie': cookieHeader(SESSION_COOKIE, result.sessionRaw, {
             maxAgeSec: result.maxAgeSec,
             secure: config.cookieSecure
@@ -251,8 +258,12 @@ export function createApp({ db, config, mailer }) {
           sendError(res, 401, 'unauthorized', '请先登录');
           return;
         }
+        if (!/^[0-9]+$/.test(noteMatch[1])) {
+          sendError(res, 400, 'invalid_day', '日期编号无效');
+          return;
+        }
         const dayId = Number(noteMatch[1]);
-        if (!Number.isInteger(dayId) || dayId < config.minDayId || dayId > config.maxDayId) {
+        if (!Number.isSafeInteger(dayId) || dayId < config.minDayId || dayId > config.maxDayId) {
           sendError(res, 400, 'invalid_day', '日期编号无效');
           return;
         }

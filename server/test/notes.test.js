@@ -91,6 +91,15 @@ test('invalid day, revision, json, and oversized notes are rejected', async () =
     });
     assert.equal(badDay.res.status, 400);
 
+    for (const oddDay of ['1e1', '3.0', '0x1e', '%2B3']) {
+      const rejected = await ctx.request('PUT', `/api/notes/${oddDay}`, {
+        cookie: login.cookie,
+        body: { text: 'x', baseRevision: 0 }
+      });
+      assert.equal(rejected.res.status, 400);
+      assert.equal(rejected.json.error.code, 'invalid_day');
+    }
+
     const badRev = await ctx.request('PUT', '/api/notes/1', {
       cookie: login.cookie,
       body: { text: 'x', baseRevision: 1.5 }

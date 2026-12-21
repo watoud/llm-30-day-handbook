@@ -896,7 +896,7 @@ button { color: inherit; }
         <div class="storage-warning" id="storage-warning" hidden>此浏览器禁用了本地存储；进度与笔记在关闭页面后会丢失。</div>
         <div class="account-box">
           <button class="side-action" id="account-btn" type="button">登录 / 同步笔记</button>
-          <p class="account-status" id="account-status">未登录 · 笔记仅保存在本机</p>
+          <p class="account-status" id="account-status" aria-live="polite">未登录 · 笔记仅保存在本机</p>
         </div>
         <div class="side-actions">
           <button class="side-action" id="export-btn" type="button">导出学习记录</button>
@@ -974,8 +974,8 @@ button { color: inherit; }
     <div class="dialog-shell">
       <div class="search-top"><p class="eyebrow" id="reset-title">RESET / 清空记录</p><button class="search-close" id="reset-cancel" type="button" aria-label="取消清空">×</button></div>
       <div class="dialog-body">
-        <p>这会清空当前浏览器里的完成状态、自测、任务勾选和当前看到的笔记。页面教材本身不受影响。</p>
-        <p>默认不会删除账号里的云端笔记。</p>
+        <p>这会清空当前浏览器里的完成状态、自测、任务勾选，并清除本机笔记缓存。页面教材本身不受影响。</p>
+        <p>未登录时，本机笔记会一并清空。登录后的笔记来自账号，默认不会删除云端笔记，清空后会重新从云端载入。</p>
         <label class="reset-cloud" id="reset-cloud-wrap" hidden>
           <input type="checkbox" id="reset-cloud-notes">
           <span>同时清空账号里的云端笔记（需要再次确认）</span>
@@ -1881,6 +1881,10 @@ const cloud = {
   user: null,
   lastUser: null,
   syncingDays: {},
+  syncQueued: {},
+  syncTokenSeq: 0,
+  syncEpoch: 0,
+  lastRetryAt: 0,
   debounceTimers: {},
   retryTimer: 0,
   started: false
@@ -1918,6 +1922,16 @@ function writeJsonStorage(key, value) {
   }
 }
 
+function invalidateCloudOperations() {
+  cloud.syncEpoch += 1;
+  Object.keys(cloud.debounceTimers).forEach(dayId => {
+    if (cloud.debounceTimers[dayId]) clearTimeout(cloud.debounceTimers[dayId]);
+    cloud.debounceTimers[dayId] = 0;
+  });
+  cloud.syncingDays = {};
+  cloud.syncQueued = {};
+}
+
 function loadLastUser() {
   const parsed = readJsonStorage(LAST_USER_KEY, null);
   if (!parsed || !parsed.id) return null;
@@ -1929,7 +1943,10 @@ function saveLastUser(user) {
     try { window.localStorage.removeItem(LAST_USER_KEY); } catch (_) {}
     return;
   }
-  writeJsonStorage(LAST_USER_KEY, { id: user.id, email: user.email || '' });
+  const next = { id: user.id, email: user.email || '' };
+  const prev = loadLastUser();
+  if (prev && prev.id === next.id && prev.email === next.email) return;
+  writeJsonStorage(LAST_USER_KEY, next);
 }
 
 function blankSyncMeta() {
@@ -2137,59 +2154,96 @@ function markLocalNoteChanged(dayId, text) {
 
 async function syncDay(dayId, { forceBaseRevision } = {}) {
   if (!isLoggedIn() || !cloud.user || cloud.apiState !== 'ready') return;
-  const packed = dayMeta(cloud.user.id, dayId);
+  const user = cloud.user;
+  const epoch = cloud.syncEpoch;
+  const packed = dayMeta(user.id, dayId);
   if (packed.day.conflict && forceBaseRevision == null) return;
-  const notes = loadAccountNotes(cloud.user.id);
+  if (cloud.syncingDays[dayId]) {
+    cloud.syncQueued[dayId] = true;
+    return;
+  }
+  const notes = loadAccountNotes(user.id);
   const text = typeof notes[dayId] === 'string' ? notes[dayId] : (typeof state.notes[dayId] === 'string' ? state.notes[dayId] : '');
   const baseRevision = forceBaseRevision != null ? forceBaseRevision : (packed.day.revision || 0);
-  cloud.syncingDays[dayId] = true;
+  const token = ++cloud.syncTokenSeq;
+  cloud.syncingDays[dayId] = token;
   if (currentRoute.name === 'day' && currentRoute.dayId === dayId) setNoteStatus('正在同步…');
   try {
     const { status, json } = await cloudFetch(`/api/notes/${dayId}`, {
       method: 'PUT',
       body: JSON.stringify({ text, baseRevision })
     });
+    if (cloud.syncEpoch !== epoch || !cloud.user || cloud.user.id !== user.id) return;
     if (status === 401) {
       await handleSessionLost();
       return;
     }
+    const latest = dayMeta(user.id, dayId);
+    const latestNotes = loadAccountNotes(user.id);
+    const latestText = typeof latestNotes[dayId] === 'string'
+      ? latestNotes[dayId]
+      : (typeof state.notes[dayId] === 'string' ? state.notes[dayId] : '');
     if (status === 409) {
       const current = json && json.current;
-      if (current && current.text === text) {
-        packed.day.revision = current.revision;
-        packed.day.pending = false;
-        packed.day.conflict = false;
-        delete packed.day.remoteText;
-        delete packed.day.remoteRevision;
-        saveSyncMeta(cloud.user.id, packed.meta);
+      if (current && current.text === latestText) {
+        latest.day.revision = current.revision;
+        latest.day.pending = false;
+        latest.day.conflict = false;
+        delete latest.day.remoteText;
+        delete latest.day.remoteRevision;
+        saveSyncMeta(user.id, latest.meta);
+      } else if (current && current.text === text) {
+        // An earlier request for this day was committed while a newer local edit was being typed.
+        latest.day.revision = current.revision;
+        latest.day.pending = true;
+        latest.day.conflict = false;
+        delete latest.day.remoteText;
+        delete latest.day.remoteRevision;
+        saveSyncMeta(user.id, latest.meta);
+        cloud.syncQueued[dayId] = true;
       } else {
-        packed.day.conflict = true;
-        packed.day.pending = true;
-        packed.day.remoteText = current ? current.text : '';
-        packed.day.remoteRevision = current ? current.revision : 0;
-        saveSyncMeta(cloud.user.id, packed.meta);
+        latest.day.conflict = true;
+        latest.day.pending = true;
+        latest.day.remoteText = current ? current.text : '';
+        latest.day.remoteRevision = current ? current.revision : 0;
+        saveSyncMeta(user.id, latest.meta);
         openConflictDialog(dayId);
       }
       return;
     }
     if (status !== 200 || !json || !json.note) {
-      packed.day.pending = true;
-      saveSyncMeta(cloud.user.id, packed.meta);
+      latest.day.pending = true;
+      saveSyncMeta(user.id, latest.meta);
       return;
     }
-    packed.day.revision = json.note.revision;
-    packed.day.pending = false;
-    packed.day.conflict = false;
-    delete packed.day.remoteText;
-    delete packed.day.remoteRevision;
-    saveSyncMeta(cloud.user.id, packed.meta);
-    notes[dayId] = json.note.text;
-    saveAccountNotes(cloud.user.id, notes);
+    latest.day.revision = json.note.revision;
+    latest.day.conflict = false;
+    delete latest.day.remoteText;
+    delete latest.day.remoteRevision;
+    if (latestText === json.note.text) {
+      latest.day.pending = false;
+    } else {
+      // The response is for an older edit; keep the newer local text and send it next.
+      latest.day.pending = true;
+      cloud.syncQueued[dayId] = true;
+    }
+    saveSyncMeta(user.id, latest.meta);
+    if (storageOK) setVisibleNotes(latestNotes);
+    refreshNoteUi();
   } catch (_) {
-    packed.day.pending = true;
-    saveSyncMeta(cloud.user.id, packed.meta);
+    if (cloud.syncEpoch === epoch && cloud.user && cloud.user.id === user.id) {
+      const latest = dayMeta(user.id, dayId);
+      latest.day.pending = true;
+      saveSyncMeta(user.id, latest.meta);
+    }
   } finally {
-    delete cloud.syncingDays[dayId];
+    if (cloud.syncingDays[dayId] === token) {
+      delete cloud.syncingDays[dayId];
+      if (cloud.syncQueued[dayId]) {
+        delete cloud.syncQueued[dayId];
+        if (cloud.syncEpoch === epoch && cloud.user && cloud.user.id === user.id) scheduleDaySync(dayId);
+      }
+    }
     if (currentRoute.name === 'day' && currentRoute.dayId === dayId) {
       setNoteStatus(currentNoteStatusMessage());
       renderConflictActions();
@@ -2199,15 +2253,18 @@ async function syncDay(dayId, { forceBaseRevision } = {}) {
 
 async function pullRemoteNotes() {
   if (!isLoggedIn() || !cloud.user) return;
+  const user = cloud.user;
+  const epoch = cloud.syncEpoch;
   try {
     const { status, json } = await cloudFetch('/api/notes');
+    if (cloud.syncEpoch !== epoch || !cloud.user || cloud.user.id !== user.id) return;
     if (status === 401) {
       await handleSessionLost();
       return;
     }
     if (status !== 200 || !json || !Array.isArray(json.notes)) return;
-    const notes = loadAccountNotes(cloud.user.id);
-    const meta = loadSyncMeta(cloud.user.id);
+    const notes = loadAccountNotes(user.id);
+    const meta = loadSyncMeta(user.id);
     const remoteByDay = {};
     json.notes.forEach(note => { remoteByDay[note.dayId] = note; });
     const ids = new Set([
@@ -2216,6 +2273,7 @@ async function pullRemoteNotes() {
       ...Object.keys(meta.days)
     ]);
     ids.forEach(id => {
+      if (cloud.syncingDays[id]) return;
       const remote = remoteByDay[id];
       const localText = typeof notes[id] === 'string' ? notes[id] : '';
       if (!meta.days[id]) meta.days[id] = { revision: 0, pending: false, conflict: false };
@@ -2240,29 +2298,41 @@ async function pullRemoteNotes() {
       info.revision = remote.revision;
       info.pending = false;
     });
-    saveAccountNotes(cloud.user.id, notes);
-    saveSyncMeta(cloud.user.id, meta);
+    saveAccountNotes(user.id, notes);
+    saveSyncMeta(user.id, meta);
     setVisibleNotes(notes);
     refreshNoteUi();
     Object.keys(meta.days).forEach(id => {
       if (meta.days[id].pending && !meta.days[id].conflict) scheduleDaySync(Number(id));
     });
   } catch (_) {
-    cloud.apiState = cloud.apiState === 'ready' ? 'ready' : 'unavailable';
+    if (cloud.syncEpoch === epoch) cloud.apiState = cloud.apiState === 'ready' ? 'ready' : 'unavailable';
   }
 }
 
 async function retryPendingSync() {
+  if (!canUseCloudApi()) return;
+  if (cloud.apiState !== 'ready') {
+    if (cloud.apiState === 'unknown') return;
+    if (Date.now() - cloud.lastRetryAt < 15000) return;
+    cloud.lastRetryAt = Date.now();
+    await bootstrapCloudSync();
+    return;
+  }
   if (!isLoggedIn() || !cloud.user || cloud.apiState !== 'ready') return;
+  const user = cloud.user;
   await pullRemoteNotes();
-  const meta = loadSyncMeta(cloud.user.id);
+  if (!isLoggedIn() || !cloud.user || cloud.user.id !== user.id) return;
+  const meta = loadSyncMeta(user.id);
   Object.keys(meta.days).forEach(id => {
     if (meta.days[id].pending && !meta.days[id].conflict) syncDay(Number(id));
   });
 }
 
 function switchToAnonymousView() {
+  invalidateCloudOperations();
   cloud.user = null;
+  cloud.lastUser = null;
   setVisibleNotes(loadAnonNotesFromDisk());
   saveLastUser(null);
   refreshNoteUi();
@@ -2275,6 +2345,7 @@ async function handleSessionLost() {
 }
 
 function applyLoggedInUser(user) {
+  invalidateCloudOperations();
   const previousAnon = loadAnonNotesFromDisk();
   persistAnonNotes(previousAnon);
   cloud.user = user;
@@ -2305,14 +2376,8 @@ function collectMergeItems(userId) {
 
 function maybeOfferImport() {
   if (!cloud.user) return;
-  const flag = readJsonStorage(mergeUserKey(cloud.user.id), { done: false });
-  if (flag.done) return;
   const items = collectMergeItems(cloud.user.id);
-  if (!items.length) {
-    writeJsonStorage(mergeUserKey(cloud.user.id), { done: true });
-    return;
-  }
-  openMergeDialog(items);
+  if (items.length) openMergeDialog(items);
 }
 
 function openAccountDialog() {
@@ -2341,8 +2406,17 @@ function renderAccountDialog() {
       <p>当前账号：<strong>${esc(cloud.user.email)}</strong></p>
       <p>登录后，学习笔记会保存在服务器上，便于在其他设备继续查看。完成状态、自测答案和任务勾选仍只保存在本机。</p>
       <div class="dialog-actions">
+        <button type="button" class="btn btn-ghost" id="account-import-local">导入本机笔记</button>
         <button type="button" class="btn btn-ghost" id="account-logout">退出登录</button>
       </div>`;
+    const importLocal = document.getElementById('account-import-local');
+    if (importLocal) importLocal.addEventListener('click', () => {
+      if (!cloud.user) return;
+      const items = collectMergeItems(cloud.user.id);
+      if (!items.length) { showToast('没有需要导入的本机笔记'); return; }
+      closeAccountDialog();
+      openMergeDialog(items);
+    });
     const logout = document.getElementById('account-logout');
     if (logout) logout.addEventListener('click', logoutAccount);
     return;
@@ -2378,17 +2452,22 @@ async function submitMagicLink(event) {
     }
     if (status) status.textContent = (json && json.error && json.error.message) || '发送失败，请稍后重试。';
   } catch (_) {
-    cloud.apiState = 'unavailable';
-    renderAccountDialog();
-    updateAccountChrome();
+    if (status) status.textContent = '无法连接云同步服务，请稍后重试。';
   }
 }
 
 async function logoutAccount() {
   if (cloud.user) saveAccountNotes(cloud.user.id, state.notes);
   try {
-    await cloudFetch('/api/auth/logout', { method: 'POST', body: '{}' });
-  } catch (_) {}
+    const { status } = await cloudFetch('/api/auth/logout', { method: 'POST', body: '{}' });
+    if (status !== 204 && status !== 200 && status !== 401) {
+      showToast('退出登录失败，请稍后重试');
+      return;
+    }
+  } catch (_) {
+    showToast('无法连接云同步服务，仍保持登录状态');
+    return;
+  }
   switchToAnonymousView();
   closeAccountDialog();
   handleRoute(false);
@@ -2429,7 +2508,6 @@ function finishMergeIfIdle() {
   if (!cloud.user) return;
   const left = document.querySelectorAll('#merge-dialog-body [data-merge-day]');
   if (left.length) return;
-  writeJsonStorage(mergeUserKey(cloud.user.id), { done: true });
   const dialog = document.getElementById('merge-dialog');
   if (dialog && dialog.open) dialog.close();
 }
@@ -2440,7 +2518,9 @@ async function applyMergeChoice(dayId, choice) {
   const notes = loadAccountNotes(cloud.user.id);
   const localText = typeof anon[dayId] === 'string' ? anon[dayId] : '';
   if (choice === 'cloud') {
-    // keep account text
+    // Resolve the import conflict by replacing the anonymous copy with the account version.
+    anon[dayId] = typeof notes[dayId] === 'string' ? notes[dayId] : '';
+    persistAnonNotes(anon);
   } else if (choice === 'local' || choice === 'import') {
     notes[dayId] = localText;
     saveAccountNotes(cloud.user.id, notes);
@@ -2533,6 +2613,7 @@ async function clearCloudNotes() {
 
 function resetAccountLocalCache() {
   if (!cloud.user) return;
+  invalidateCloudOperations();
   saveAccountNotes(cloud.user.id, {});
   saveSyncMeta(cloud.user.id, blankSyncMeta());
   setVisibleNotes({});
@@ -2550,7 +2631,7 @@ async function bootstrapCloudSync() {
   }
   try {
     const health = await cloudFetch('/api/health');
-    if (health.status !== 200 || !health.json || health.json.ok !== true) {
+    if (health.status !== 200 || !health.json || health.json.ok !== true || health.json.mailConfigured === false) {
       cloud.apiState = 'unavailable';
       if (!cloud.user && cloud.lastUser) {
         setVisibleNotes(loadAnonNotesFromDisk());
@@ -2561,6 +2642,7 @@ async function bootstrapCloudSync() {
       return;
     }
     cloud.apiState = 'ready';
+    cloud.lastRetryAt = 0;
     const me = await cloudFetch('/api/auth/me');
     const user = me.json && me.json.user;
     if (user && user.id) {
@@ -2607,7 +2689,6 @@ function bindCloudUi() {
   if (mergeDialog) {
     mergeDialog.addEventListener('click', event => {
       if (event.target.id === 'merge-skip' || event.target.closest('#merge-skip')) {
-        if (cloud.user) writeJsonStorage(mergeUserKey(cloud.user.id), { done: true });
         mergeDialog.close();
         return;
       }
@@ -2626,10 +2707,13 @@ function bindCloudUi() {
     const open = event.target.closest('[data-open-conflict]');
     if (open) openConflictDialog(Number(open.getAttribute('data-open-conflict')));
   });
-  window.addEventListener('online', () => { retryPendingSync(); });
+  window.addEventListener('online', () => { cloud.lastRetryAt = 0; retryPendingSync(); });
   window.addEventListener('focus', () => { retryPendingSync(); });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') retryPendingSync();
+  });
+  window.addEventListener('storage', event => {
+    if (event.key === LAST_USER_KEY) window.location.reload();
   });
 }
 
@@ -3309,12 +3393,12 @@ function handleNotesInput(textarea) {
   if (currentRoute.name !== 'day') return;
   const dayId = currentRoute.dayId;
   state.notes[dayId] = textarea.value;
+  if (typeof markLocalNoteChanged === 'function') markLocalNoteChanged(dayId, textarea.value);
   setNoteStatus('正在保存…');
   clearTimeout(noteTimer);
   noteTimer = setTimeout(() => {
     noteTimer = 0;
     saveState();
-    if (typeof markLocalNoteChanged === 'function') markLocalNoteChanged(dayId, textarea.value);
     if (currentRoute.name === 'day' && currentRoute.dayId === dayId) {
       setNoteStatus(typeof currentNoteStatusMessage === 'function'
         ? currentNoteStatusMessage()
@@ -3505,7 +3589,7 @@ async function confirmResetRecord() {
   const anonNotes = loggedIn && typeof loadAnonNotesFromDisk === 'function' ? loadAnonNotesFromDisk() : {};
   Object.keys(state).forEach(k => delete state[k]);
   Object.assign(state, blankState());
-  noteTimer = 0;
+  if (noteTimer) { clearTimeout(noteTimer); noteTimer = 0; }
   try { window.localStorage.removeItem(STORAGE_KEY); } catch (_) { storageOK = false; updateStorageWarning(); }
 
   if (loggedIn) {
